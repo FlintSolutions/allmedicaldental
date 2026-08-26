@@ -65,7 +65,6 @@ export default function HeroSection({ slides }: Props) {
     }, [current])
 
     if (slides.length === 0) return null
-
     const slide = slides[current]
 
     return (
@@ -144,13 +143,23 @@ export default function HeroSection({ slides }: Props) {
                         <AnimatePresence mode="wait">
                             <motion.div
                                 key={`products-${slide.id}`}
-                                initial={{ opacity: 0, x: 28 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 28 }}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
                                 transition={{ duration: 0.45, ease: "easeOut", delay: 0.1 }}
                                 className="hidden lg:flex items-center gap-6 flex-shrink-0"
                             >
-                                <svg height="50%" style={{ height: "40vh", width: "auto", flexShrink: 0 }} viewBox="0 0 447 353" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <motion.svg
+                                    key={`svg-${slide.id}`}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.45, ease: "easeOut" }}
+                                    style={{ height: "40vh", width: "auto", flexShrink: 0 }}
+                                    viewBox="0 0 447 353"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
                                     <path d="M0 97H180C193.255 97 204 107.745 204 121V327C204 340.255 214.745 351 228 351H443" stroke="white" strokeOpacity="0.46" />
                                     <path d="M0 91H180.397C193.651 91 204.396 80.2548 204.396 67V26C204.396 12.7452 215.142 2 228.396 2L447 2" stroke="white" strokeOpacity="0.46" />
                                     <path d="M204 151V155C204 168.255 214.745 179 228 179H446" stroke="white" strokeOpacity="0.46" />
@@ -158,21 +167,25 @@ export default function HeroSection({ slides }: Props) {
                                     <circle cx="115" cy="91" r="2" fill="white" />
                                     <circle cx="204" cy="151" r="2" fill="white" />
                                     <circle cx="371" cy="351" r="2" fill="white" />
-                                </svg>
+                                </motion.svg>
+
                                 <div
-                                    className="grid grid-cols-3 gap-6 flex-shrink-0"
-                                    style={{ height: "60vh", width: "calc(60vh / 3 * 3 + 24px)" }}
-                                    onMouseEnter={() => { setPaused(true) }}
+                                    className="grid grid-cols-3 gap-3 flex-shrink-0"
+                                    style={{ height: "60vh" }}
+                                    onMouseEnter={() => setPaused(true)}
                                     onMouseLeave={() => { setGroupHovered(false); setPaused(false) }}
                                 >
                                     {slide.products.slice(0, 9).map((sp) => {
                                         const img = sp.product.images.find(x => x.isPrimary) ?? sp.product.images[0]
+                                        const cellSize = "calc((60vh - 24px) / 3)"
                                         return (
                                             <Link
                                                 key={sp.id}
                                                 href={`/boutique/${sp.product.slug}`}
-                                                className="rounded-xl overflow-hidden bg-white backdrop-blur-sm border border-white/20 transition-all duration-300"
+                                                className="rounded-xl overflow-hidden bg-white border border-white/20 transition-all duration-300 flex-shrink-0"
                                                 style={{
+                                                    width: cellSize,
+                                                    height: cellSize,
                                                     transform: groupHovered === sp.id ? "scale(1.12)" : "scale(1)",
                                                     opacity: groupHovered && groupHovered !== sp.id ? 0.6 : 1,
                                                 }}
@@ -189,9 +202,16 @@ export default function HeroSection({ slides }: Props) {
                                             </Link>
                                         )
                                     })}
-                                    {Array.from({ length: Math.max(0, 9 - slide.products.length) }).map((_, i) => (
-                                        <div key={`empty-${i}`} className="rounded-xl bg-white/5 border border-white/10" />
-                                    ))}
+                                    {Array.from({ length: Math.max(0, 9 - slide.products.length) }).map((_, i) => {
+                                        const cellSize = "calc((60vh - 24px) / 3)"
+                                        return (
+                                            <div
+                                                key={`empty-${i}`}
+                                                className="rounded-xl bg-white/5 border border-white/10 flex-shrink-0"
+                                                style={{ width: cellSize, height: cellSize }}
+                                            />
+                                        )
+                                    })}
                                 </div>
                             </motion.div>
                         </AnimatePresence>

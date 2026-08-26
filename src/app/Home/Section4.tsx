@@ -41,7 +41,7 @@ export default function Section4({ data }: Props) {
   const mobileCardWidthVw = 42.5
   const mobileGapVw = 5
 
-  const desktopCardWidth = `calc((100vw - 5vw - 0.25 * (100vw / 4.25)) / 4)`
+  const desktopCardWidth = `calc((90vw - 3 * 1.5vw) / 4)`
   const desktopGap = "1.5vw"
 
   const scrollDesktop = (dir: "left" | "right") => {
@@ -106,6 +106,7 @@ export default function Section4({ data }: Props) {
               style={{
                 width: isMobile ? `${mobileCardWidthVw}vw` : desktopCardWidth,
                 marginLeft: isFirst ? "5vw" : isMobile ? `${mobileGapVw}vw` : desktopGap,
+                marginRight: isLast ? "5vw" : "0",
                 marginRight: isLast ? "5vw" : "0",
               }}
             >
