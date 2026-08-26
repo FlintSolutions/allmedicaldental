@@ -12,6 +12,7 @@ import type { Product } from "@/app/boutique/actions"
 import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
 import { useWishlist } from "@/context/WishlistContext"
+import { showAddToCartToast } from "../toast/AddToCart"
 type AccountType = "PARTICULIER" | "PROFESSIONNEL" | null
 
 function StarRating({ rating, count }: { rating: number; count: number }) {
@@ -410,6 +411,7 @@ export default function ProductCard2({ product, accountType, onAddToCart }: Prop
       })
     }
     onAddToCart?.(product)
+    showAddToCartToast()
     setTimeout(() => setCartAdded(false), 1500)
   }
 
@@ -516,7 +518,7 @@ export default function ProductCard2({ product, accountType, onAddToCart }: Prop
           <div className="py-2.5">
             <div className="flex items-end gap-1">
               <div className="min-w-0" style={{ width: isPro ? "72%" : "80%" }}>
-                <p className={`text-xs sm:text-sm font-bold truncate leading-tight ${isRupture ? "text-gray-400" : "text-black"}`}>
+                <p className={`text-sm sm:text-base font-bold truncate leading-tight ${isRupture ? "text-gray-400" : "text-black"}`}>
                   {product.title}
                 </p>
                 <div className="mt-0.5">

@@ -7,49 +7,42 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Search, Clock, X, BookOpen } from "lucide-react"
 import { getBlogPosts, type BlogResponse } from "./actions"
 
-type Props = {
-    initialData: BlogResponse
-    imgBase: string
-}
+type Props = { initialData: BlogResponse; imgBase: string }
 
 function Skeleton({ className = "" }: { className?: string }) {
-    return <div className={`bg-gray-100 rounded animate-pulse ${className}`} />
+    return <div className={`bg-gray-100 animate-pulse ${className}`} />
 }
 
 function LoadingSkeleton() {
     return (
-        <div className="w-[90%] mx-auto">
-            <div className="grid grid-cols-12 gap-6 mt-10">
-                <div className="col-span-12 lg:col-span-8">
-                    <Skeleton className="aspect-[16/9] w-full mb-5" />
-                    <Skeleton className="h-3 w-20 mb-4" />
+        <div className="w-[90%] mx-auto pt-8 pb-20">
+            <div className="flex gap-8 mb-12">
+                <div className="w-[80%]">
+                    <Skeleton className="aspect-[16/10] w-full mb-5" />
+                    <Skeleton className="h-3 w-24 mb-4" />
                     <Skeleton className="h-10 w-full mb-2" />
-                    <Skeleton className="h-10 w-3/4 mb-5" />
+                    <Skeleton className="h-10 w-3/4 mb-4" />
                     <Skeleton className="h-4 w-full mb-2" />
                     <Skeleton className="h-4 w-2/3" />
                 </div>
-                <div className="col-span-12 lg:col-span-4 space-y-8 lg:border-l lg:border-gray-100 lg:pl-6">
+                <div className="w-[20%] flex flex-col gap-6">
                     {Array.from({ length: 3 }).map((_, i) => (
-                        <div key={i} className="flex gap-4">
-                            <Skeleton className="w-24 h-16 flex-shrink-0 rounded" />
-                            <div className="flex-1 space-y-2">
-                                <Skeleton className="h-3 w-16" />
-                                <Skeleton className="h-4 w-full" />
-                                <Skeleton className="h-4 w-3/4" />
-                                <Skeleton className="h-3 w-20" />
-                            </div>
+                        <div key={i}>
+                            <Skeleton className="aspect-[16/9] w-full mb-3" />
+                            <Skeleton className="h-3 w-16 mb-2" />
+                            <Skeleton className="h-4 w-full mb-1" />
+                            <Skeleton className="h-4 w-3/4" />
                         </div>
                     ))}
                 </div>
             </div>
-            <div className="border-t border-gray-100 mt-12 pt-10 grid grid-cols-12 gap-6">
-                {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4">
-                        <Skeleton className="aspect-[4/3] w-full rounded mb-4" />
+            <div className="grid grid-cols-4 gap-6">
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i}>
+                        <Skeleton className="aspect-[4/3] w-full mb-3" />
                         <Skeleton className="h-3 w-16 mb-2" />
                         <Skeleton className="h-5 w-full mb-1" />
-                        <Skeleton className="h-5 w-3/4 mb-3" />
-                        <Skeleton className="h-3 w-24" />
+                        <Skeleton className="h-5 w-3/4" />
                     </div>
                 ))}
             </div>
@@ -75,6 +68,7 @@ const Logo = () => (
         <path d="M1550.12 134.976V65.1578H1569.08V119.703H1597.31V134.976H1550.12Z" fill="#2579C8" />
         <path d="M1669.89 100.067C1669.89 107.84 1668.38 114.396 1665.35 119.737C1662.33 125.056 1658.25 129.09 1653.11 131.84C1647.98 134.567 1642.25 135.931 1635.93 135.931C1629.57 135.931 1623.82 134.556 1618.68 131.806C1613.57 129.033 1609.5 124.987 1606.48 119.669C1603.48 114.328 1601.98 107.794 1601.98 100.067C1601.98 92.2942 1603.48 85.7488 1606.48 80.4306C1609.5 75.0897 1613.57 71.0556 1618.68 68.3283C1623.82 65.5783 1629.57 64.2033 1635.93 64.2033C1642.25 64.2033 1647.98 65.5783 1653.11 68.3283C1658.25 71.0556 1662.33 75.0897 1665.35 80.4306C1668.38 85.7488 1669.89 92.2942 1669.89 100.067ZM1650.39 100.067C1650.39 95.8851 1649.83 92.3624 1648.72 89.4987C1647.63 86.6124 1646 84.4306 1643.84 82.9533C1641.7 81.4533 1639.07 80.7033 1635.93 80.7033C1632.8 80.7033 1630.15 81.4533 1627.99 82.9533C1625.85 84.4306 1624.23 86.6124 1623.11 89.4987C1622.02 92.3624 1621.48 95.8851 1621.48 100.067C1621.48 104.249 1622.02 107.783 1623.11 110.669C1624.23 113.533 1625.85 115.715 1627.99 117.215C1630.15 118.692 1632.8 119.431 1635.93 119.431C1639.07 119.431 1641.7 118.692 1643.84 117.215C1646 115.715 1647.63 113.533 1648.72 110.669C1649.83 107.783 1650.39 104.249 1650.39 100.067Z" fill="#2579C8" />
         <path d="M1724 88.2033C1723.7 86.9987 1723.24 85.9419 1722.6 85.0328C1721.96 84.101 1721.17 83.3169 1720.21 82.6806C1719.28 82.0215 1718.19 81.5328 1716.94 81.2147C1715.71 80.8737 1714.36 80.7033 1712.88 80.7033C1709.7 80.7033 1706.99 81.4647 1704.74 82.9874C1702.51 84.5101 1700.8 86.7033 1699.62 89.5669C1698.46 92.4306 1697.88 95.8851 1697.88 99.9306C1697.88 104.021 1698.44 107.521 1699.55 110.431C1700.67 113.34 1702.33 115.567 1704.53 117.112C1706.74 118.658 1709.47 119.431 1712.75 119.431C1715.63 119.431 1718.03 119.01 1719.94 118.169C1721.87 117.328 1723.32 116.135 1724.27 114.59C1725.22 113.044 1725.7 111.226 1725.7 109.135L1728.97 109.476H1713.02V95.976H1743.97V105.658C1743.97 112.021 1742.62 117.465 1739.92 121.987C1737.24 126.487 1733.53 129.942 1728.8 132.351C1724.1 134.737 1718.7 135.931 1712.61 135.931C1705.82 135.931 1699.85 134.487 1694.71 131.601C1689.58 128.715 1685.57 124.601 1682.68 119.26C1679.82 113.919 1678.38 107.567 1678.38 100.203C1678.38 94.4306 1679.26 89.3169 1681.01 84.8624C1682.78 80.4078 1685.24 76.6465 1688.37 73.5783C1691.51 70.4874 1695.13 68.1578 1699.25 66.5897C1703.36 64.9987 1707.77 64.2033 1712.47 64.2033C1716.61 64.2033 1720.45 64.7942 1724 65.976C1727.57 67.1351 1730.71 68.7942 1733.44 70.9533C1736.19 73.0897 1738.41 75.6238 1740.09 78.5556C1741.77 81.4874 1742.79 84.7033 1743.16 88.2033H1724Z" fill="#2579C8" />
+
     </svg>
 )
 
@@ -86,8 +80,8 @@ export default function BlogClient({ initialData, imgBase }: Props) {
     const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
     const didMount = useRef(false)
 
-    const featured = !search && page === 1 && data.posts.length > 0 ? data.posts[0] : null
-    const sidebar = !search && page === 1 ? data.posts.slice(1, 4) : []
+    const une = !search && page === 1 && data.posts.length > 0 ? data.posts[0] : null
+    const side = !search && page === 1 ? data.posts.slice(1, 4) : []
     const grid = !search && page === 1 ? data.posts.slice(4) : data.posts
 
     const load = async (s: string, p: number) => {
@@ -115,12 +109,13 @@ export default function BlogClient({ initialData, imgBase }: Props) {
 
     return (
         <div className="min-h-screen bg-white pt-14 lg:pt-16 pb-20 lg:pb-0">
+
             <div className="border-b border-gray-200 bg-white sticky top-14 lg:top-16 z-30">
                 <div className="w-[90%] mx-auto py-4 flex items-center justify-between gap-6">
                     <Link href="/" className="hidden lg:block flex-shrink-0">
                         <Logo />
                     </Link>
-                    <div className="relative w-full lg:w-1/2">
+                    <div className="relative w-full lg:w-80">
                         <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input
                             value={search}
@@ -153,72 +148,77 @@ export default function BlogClient({ initialData, imgBase }: Props) {
                 <AnimatePresence mode="wait">
                     <motion.div key={`${search}-${page}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
 
-                        {featured && (
-                            <div className="w-[90%] mx-auto">
-                                <div className="grid grid-cols-12 gap-0 border-b border-gray-100 py-10">
-                                    <div className="col-span-12 lg:col-span-8 lg:pr-10 lg:border-r lg:border-gray-100">
-                                        <Link href={`/blog/${featured.slug}`} className="group block">
-                                            {featured.cover && (
-                                                <div className="aspect-[16/9] overflow-hidden mb-7 bg-gray-50">
+                        {une && (
+                            <div className="w-[90%] mx-auto pt-8">
+                                <div className="flex flex-col lg:flex-row gap-0 pb-10 border-b border-gray-200">
+
+                                    <div className="w-full lg:w-[80%] lg:pr-8">
+                                        <Link href={`/blog/${une.slug}`} className="group block">
+                                            {une.cover && (
+                                                <div className="aspect-[16/10] overflow-hidden mb-5 bg-gray-50">
                                                     <img
-                                                        src={`${imgBase}${featured.cover}`}
-                                                        alt={featured.title}
+                                                        src={`${imgBase}${une.cover}`}
+                                                        alt={une.title}
                                                         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
                                                     />
                                                 </div>
                                             )}
-                                            <div className="flex flex-wrap items-center gap-2 mb-4">
-                                                {featured.tags && featured.tags.split(",").slice(0, 3).map(t => (
-                                                    <span key={t} className="text-[10px] font-bold uppercase tracking-widest text-gray-500 border border-gray-200 px-3 py-1 rounded-full">
-                                                        {t.trim()}
-                                                    </span>
-                                                ))}
-                                                {/* <span className="text-[10px] font-bold uppercase tracking-widest text-white bg-gray-900 px-3 py-1 rounded-full">
-                                                    À la une
-                                                </span> */}
-                                            </div>
-                                            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight mb-4 group-hover:text-gray-600 transition-colors duration-200">
-                                                {featured.title}
+                                            {une.tags && (
+                                                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#2579C8] mb-3">
+                                                    {une.tags.split(",")[0].trim()}
+                                                </p>
+                                            )}
+                                            <h2 className="text-3xl lg:text-4xl font-black text-gray-900 leading-tight mb-4 group-hover:text-gray-500 transition-colors">
+                                                {une.title}
                                             </h2>
-                                            {featured.excerpt && (
-                                                <p className="text-gray-500 text-base leading-relaxed mb-5">{featured.excerpt}</p>
+                                            {une.excerpt && (
+                                                <p className="text-gray-500 text-base leading-relaxed mb-5">{une.excerpt}</p>
                                             )}
                                             <div className="flex items-center gap-3 text-xs text-gray-400">
-                                                <span>{fmt(featured.createdAt)}</span>
-                                                {featured.readTime > 0 && (
+                                                <span>{fmt(une.createdAt)}</span>
+                                                {une.readTime > 0 && (
                                                     <>
-                                                        <span className="text-gray-200">·</span>
-                                                        <span className="flex items-center gap-1"><Clock size={10} />{featured.readTime} min</span>
+                                                        <span>·</span>
+                                                        <span className="flex items-center gap-1"><Clock size={10} />{une.readTime} min</span>
                                                     </>
                                                 )}
                                             </div>
                                         </Link>
                                     </div>
 
-                                    {sidebar.length > 0 && (
-                                        <div className="col-span-12 lg:col-span-4 lg:pl-10 mt-8 lg:mt-0 divide-y divide-gray-100">
-                                            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400 pb-5">Derniers articles</p>
-                                            {sidebar.map(post => (
-                                                <Link key={post.id} href={`/blog/${post.slug}`} className="group flex gap-4 py-5">
+                                    {side.length > 0 && (
+                                        <div className="w-full lg:w-[20%] flex flex-col gap-6 lg:border-l lg:border-gray-200 lg:pl-8 mt-8 lg:mt-0">
+                                            {side.map((post) => (
+                                                <Link key={post.id} href={`/blog/${post.slug}`} className="group flex flex-col">
                                                     {post.cover ? (
-                                                        <div className="w-24 flex-shrink-0 overflow-hidden bg-gray-50 rounded-sm aspect-[16/9]">
-                                                            <img src={`${imgBase}${post.cover}`} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                                        <div className="w-full aspect-[16/9] overflow-hidden mb-3 bg-gray-50">
+                                                            <img
+                                                                src={`${imgBase}${post.cover}`}
+                                                                alt={post.title}
+                                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                            />
                                                         </div>
                                                     ) : (
-                                                        <div className="w-24 flex-shrink-0 bg-gray-50 rounded-sm aspect-[16/9] flex items-center justify-center">
-                                                            <BookOpen size={14} className="text-gray-300" />
+                                                        <div className="w-full aspect-[16/9] bg-gray-50 mb-3 flex items-center justify-center">
+                                                            <BookOpen size={18} className="text-gray-300" />
                                                         </div>
                                                     )}
-                                                    <div className="flex-1 min-w-0">
-                                                        {post.tags && (
-                                                            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
-                                                                {post.tags.split(",")[0].trim()}
-                                                            </p>
+                                                    {post.tags && (
+                                                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#2579C8] mb-1">
+                                                            {post.tags.split(",")[0].trim()}
+                                                        </p>
+                                                    )}
+                                                    <h3 className="text-sm font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-gray-500 transition-colors mb-1.5">
+                                                        {post.title}
+                                                    </h3>
+                                                    <div className="flex items-center gap-2 text-[11px] text-gray-400">
+                                                        <span>{fmtShort(post.createdAt)}</span>
+                                                        {post.readTime > 0 && (
+                                                            <>
+                                                                <span>·</span>
+                                                                <span className="flex items-center gap-1"><Clock size={9} />{post.readTime} min</span>
+                                                            </>
                                                         )}
-                                                        <h3 className="font-serif text-sm font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-gray-500 transition-colors mb-1.5">
-                                                            {post.title}
-                                                        </h3>
-                                                        <p className="text-[11px] text-gray-400">{fmtShort(post.createdAt)}</p>
                                                     </div>
                                                 </Link>
                                             ))}
@@ -230,66 +230,59 @@ export default function BlogClient({ initialData, imgBase }: Props) {
 
                         {grid.length > 0 && (
                             <div className="w-[90%] mx-auto pt-10 pb-16">
-                                {featured && (
-                                    <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400 mb-8 pb-5 border-b border-gray-100">
+                                {une && (
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 pb-6 border-b border-gray-200 mb-8">
                                         Plus d&apos;articles
                                     </p>
                                 )}
-                                <div className="grid grid-cols-12 gap-8">
-                                    {grid.map((post, i) => {
-                                        const isWide = i === 0 && grid.length >= 3
-                                        return (
-                                            <motion.div
-                                                key={post.id}
-                                                initial={{ opacity: 0, y: 8 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                transition={{ duration: 0.3, delay: i * 0.05 }}
-                                                className={isWide ? "col-span-12 sm:col-span-6" : "col-span-12 sm:col-span-6 lg:col-span-4"}
-                                            >
-                                                <Link href={`/blog/${post.slug}`} className="group block">
-                                                    <div className="aspect-[16/9] overflow-hidden mb-4 bg-gray-50">
-                                                        {post.cover ? (
-                                                            <img src={`${imgBase}${post.cover}`} alt={post.title} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
-                                                        ) : (
-                                                            <div className="w-full h-full flex items-center justify-center">
-                                                                <BookOpen size={20} className="text-gray-300" />
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                                                        {post.tags && post.tags.split(",").slice(0, 2).map(t => (
-                                                            <span key={t} className="text-[10px] font-bold uppercase tracking-widest text-gray-500 border border-gray-200 px-2.5 py-0.5 rounded-full">
-                                                                {t.trim()}
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                    <h3 className={`font-serif font-bold text-gray-900 leading-tight mb-2 group-hover:text-gray-500 transition-colors line-clamp-2 ${isWide ? "text-2xl sm:text-3xl" : "text-xl"}`}>
-                                                        {post.title}
-                                                    </h3>
-                                                    {post.excerpt && (
-                                                        <p className="text-gray-400 text-sm leading-relaxed line-clamp-2 mb-3 hidden sm:block">
-                                                            {post.excerpt}
-                                                        </p>
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+                                    {grid.map((post, i) => (
+                                        <motion.div
+                                            key={post.id}
+                                            initial={{ opacity: 0, y: 8 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.3, delay: i * 0.04 }}
+                                        >
+                                            <Link href={`/blog/${post.slug}`} className="group block">
+                                                <div className="aspect-[4/3] overflow-hidden mb-4 bg-gray-50">
+                                                    {post.cover ? (
+                                                        <img
+                                                            src={`${imgBase}${post.cover}`}
+                                                            alt={post.title}
+                                                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-full h-full flex items-center justify-center">
+                                                            <BookOpen size={20} className="text-gray-300" />
+                                                        </div>
                                                     )}
-                                                    <div className="flex items-center gap-2.5 text-[11px] text-gray-400">
-                                                        <span>{fmt(post.createdAt)}</span>
-                                                        {post.readTime > 0 && (
-                                                            <>
-                                                                <span>·</span>
-                                                                <span className="flex items-center gap-1"><Clock size={10} />{post.readTime} min</span>
-                                                            </>
-                                                        )}
-                                                    </div>
-                                                </Link>
-                                            </motion.div>
-                                        )
-                                    })}
+                                                </div>
+                                                {post.tags && (
+                                                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2579C8] mb-2">
+                                                        {post.tags.split(",")[0].trim()}
+                                                    </p>
+                                                )}
+                                                <h3 className="text-sm lg:text-base font-bold text-gray-900 leading-snug mb-2 group-hover:text-gray-500 transition-colors line-clamp-3">
+                                                    {post.title}
+                                                </h3>
+                                                <div className="flex items-center gap-2 text-[11px] text-gray-400 pt-3 border-t border-gray-100">
+                                                    <span>{fmt(post.createdAt)}</span>
+                                                    {post.readTime > 0 && (
+                                                        <>
+                                                            <span>·</span>
+                                                            <span className="flex items-center gap-1"><Clock size={9} />{post.readTime} min</span>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </Link>
+                                        </motion.div>
+                                    ))}
                                 </div>
                             </div>
                         )}
 
                         {data.totalPages > 1 && (
-                            <div className="w-[90%] mx-auto border-t border-gray-100 py-10 flex items-center justify-between">
+                            <div className="w-[90%] mx-auto border-t border-gray-200 py-8 flex items-center justify-between">
                                 <button
                                     onClick={() => setPage(p => Math.max(1, p - 1))}
                                     disabled={page === 1}
@@ -307,6 +300,7 @@ export default function BlogClient({ initialData, imgBase }: Props) {
                                 </button>
                             </div>
                         )}
+
                     </motion.div>
                 </AnimatePresence>
             )}

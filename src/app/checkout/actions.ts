@@ -47,8 +47,6 @@ export async function placeOrderAction(
     promoValue: formData.get("promoValue") ? Number(formData.get("promoValue")) : null,
   }
 
-  console.log("[placeOrderAction] API:", API)
-  console.log("[placeOrderAction] body:", JSON.stringify(body, null, 2))
 
   try {
     const res = await fetch(`${API}/orders`, {
@@ -68,7 +66,6 @@ export async function placeOrderAction(
       return { success: false, error: `Erreur serveur ${res.status}`, ts: Date.now() }
     }
 
-    console.log("[placeOrderAction] status:", res.status, "data:", data)
 
     if (!res.ok) return { success: false, error: data.message || `Erreur ${res.status}`, ts: Date.now() }
     return { success: true, orderCode: data.code, ts: Date.now() }

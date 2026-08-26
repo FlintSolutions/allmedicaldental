@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
 import type { Section5Data, Section3Product } from "./actions"
+import { showAddToCartToast } from "@/components/toast/AddToCart"
 
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 
@@ -115,6 +116,7 @@ function ProductCard5Desktop({ product, index }: { product: Section3Product; ind
         currency: "MAD",
       })
     }
+    showAddToCartToast()
     setTimeout(() => setCartAdded(false), 1500)
   }
 
@@ -244,6 +246,7 @@ function ProductCard5Mobile({ product }: { product: Section3Product }) {
         currency: "MAD",
       })
     }
+    showAddToCartToast()
     setTimeout(() => setCartAdded(false), 1500)
   }
 

@@ -17,7 +17,7 @@ export default function Section6({ data }: Props) {
       <div className="w-[90%] mx-auto flex flex-col gap-8">
         <div className="flex flex-col gap-1">
           <p className="text-xs font-bold text-[#2579C8] uppercase tracking-widest">Nos produits</p>
-          <h2 className="text-3xl lg:text-5xl font-black text-gray-900">{data.category.name}</h2>
+          <h2 className="text-3xl lg:text-5xl font-black text-gray-900" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.category.name}</h2>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
           {data.products.map(product => (

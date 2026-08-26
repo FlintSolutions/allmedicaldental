@@ -38,7 +38,7 @@ export default function Section8({ images }: Props) {
     <section className="w-full py-14 lg:py-20 bg-white overflow-hidden">
       <div className="text-center mb-10">
         <p className="text-xs font-bold text-[#2579C8] uppercase tracking-widest mb-2">Ils nous font confiance</p>
-        <h2 className="text-3xl lg:text-5xl font-black text-gray-900">Cabinets & cliniques partenaires</h2>
+        <h2 className="text-3xl lg:text-5xl font-black text-gray-900" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>Cabinets & cliniques partenaires</h2>
       </div>
 
       <div className="relative w-full overflow-hidden">

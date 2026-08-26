@@ -109,6 +109,7 @@ export default function HeroSection({ slides }: Props) {
                             {slide.header && (
                                 <div
                                     className="text-5xl lg:text-7xl font-black leading-tight text-white"
+                                    style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}
                                     dangerouslySetInnerHTML={{ __html: slide.header }}
                                 />
                             )}
@@ -122,14 +123,14 @@ export default function HeroSection({ slides }: Props) {
                                 slide.buttonHref ? (
                                     <Link
                                         href={slide.buttonHref}
-                                        className="self-start px-8 py-4 rounded-lg text-base font-bold"
+                                        className="self-start px-8 py-4 rounded-lg text-lg lg:text-base font-bold"
                                         style={{ background: slide.buttonColor ?? "#ffffff", color: slide.buttonLabelColor ?? "#000000" }}
                                     >
                                         {slide.buttonLabel}
                                     </Link>
                                 ) : (
                                     <span
-                                        className="self-start px-8 py-4 rounded-lg text-base font-bold"
+                                        className="self-start px-8 py-4 rounded-lg text-lg lg:text-base font-bold"
                                         style={{ background: slide.buttonColor ?? "#ffffff", color: slide.buttonLabelColor ?? "#000000" }}
                                     >
                                         {slide.buttonLabel}

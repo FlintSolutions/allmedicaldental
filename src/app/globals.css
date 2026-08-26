@@ -1,6 +1,34 @@
 @import "tailwindcss";
 
-/* MozillaHeadline font */
+@font-face {
+  font-family: "DMSans";
+  src: url("/DMSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DMSans";
+  src: url("/DMSans-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DMSans";
+  src: url("/DMSans-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DMSans";
+  src: url("/DMSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "MozillaHeadline";
   src: url("/MozillaHeadline-Light.ttf") format("truetype");
@@ -8,7 +36,6 @@
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "MozillaHeadline";
   src: url("/MozillaHeadline-Regular.ttf") format("truetype");
@@ -16,7 +43,6 @@
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "MozillaHeadline";
   src: url("/MozillaHeadline-Bold.ttf") format("truetype");
@@ -30,14 +56,11 @@
   --foreground: #171717;
 }
 
-
-
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "DMSans", Arial, Helvetica, sans-serif;
+  --font-headline: "MozillaHeadline", Arial, Helvetica, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -50,9 +73,12 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "MozillaHeadline", Arial, Helvetica, sans-serif;
+  font-family: "DMSans", Arial, Helvetica, sans-serif;
 }
 
+.font-headline {
+  font-family: "MozillaHeadline", Arial, Helvetica, sans-serif !important;
+}
 
 button {
   cursor: pointer;
@@ -62,26 +88,21 @@ button {
   scrollbar-width: thin;
   scrollbar-color: #295DA9 #ffffff;
 }
-
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-
 *::-webkit-scrollbar-track {
   background: #ffffff;
   border-radius: 999px;
 }
-
 *::-webkit-scrollbar-thumb {
   background: #295DA9;
   border-radius: 999px;
 }
-
 *::-webkit-scrollbar-thumb:hover {
   background: #1e4a8a;
 }
-
 *::-webkit-scrollbar-button {
   display: none;
   height: 0;

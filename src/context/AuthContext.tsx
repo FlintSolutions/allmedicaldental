@@ -59,7 +59,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const accountType = (user?.profile?.accountType as AccountType) ?? null
   const isPro = accountType === "PROFESSIONNEL"
 
-  console.log("[Auth]", { accountType, isPro, profile: user?.profile })
 
   return (
     <AuthContext.Provider value={{ user, accountType, isPro, isLoading, refresh: fetchUser }}>

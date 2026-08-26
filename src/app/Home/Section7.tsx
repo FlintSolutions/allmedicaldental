@@ -88,10 +88,10 @@ export default function Section7({ data }: Props) {
                   </div>
                 )}
                 {data.title1 && (
-                  <p className="text-4xl lg:text-5xl font-black text-[#2579C8] leading-tight" style={{ maxWidth: "80%" }}>{data.title1}</p>
+                  <p className="text-5xl lg:text-6xl font-black text-[#2579C8] leading-tight" style={{ maxWidth: "80%" , fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
                 )}
                 {data.title2 && (
-                  <p className="text-4xl lg:text-5xl font-black text-white leading-tight" style={{ maxWidth: "80%" }}>{data.title2}</p>
+                  <p className="text-5xl lg:text-4xl font-normal text-white leading-tight" style={{ maxWidth: "50%" }}>{data.title2}</p>
                 )}
                 <Link
                   href={href}
@@ -133,10 +133,10 @@ export default function Section7({ data }: Props) {
               </div>
             )}
             {data.title1 && (
-              <p className="text-3xl font-black text-[#7EC8FF] leading-tight">{data.title1}</p>
+              <p className="text-3xl font-black text-[#7EC8FF] leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
             )}
             {data.title2 && (
-              <p className="text-3xl font-black text-white leading-tight">{data.title2}</p>
+              <p className="text-2xl font-normal text-white leading-tight">{data.title2}</p>
             )}
             <Link
               href={href}

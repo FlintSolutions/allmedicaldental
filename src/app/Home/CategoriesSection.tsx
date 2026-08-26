@@ -70,7 +70,7 @@ export default function CategoriesSection({ categories }: Props) {
             <div className="w-[90%] mx-auto mb-6 lg:mb-8">
                 <p className="text-xs font-bold text-[#2579C8] uppercase tracking-widest mb-3">Nos rayons</p>
                 <div className="flex items-center justify-between">
-                    <h2 className="text-3xl lg:text-5xl font-black text-gray-900">Parcourir par catégorie</h2>
+                    <h2 className="font-headline text-3xl lg:text-5xl font-black text-gray-900">Parcourir par catégorie</h2>
                     <div className="hidden lg:flex items-center gap-2">
                         <CircleArrow dir="left" disabled={atStart} onClick={() => scroll("left")} />
                         <CircleArrow dir="right" disabled={atEnd} onClick={() => scroll("right")} />

@@ -78,69 +78,11 @@ function StockBadge({ stock, isRupture }: { stock: number; isRupture: boolean })
   )
 }
 
-function RelatedProductCard({ product }: { product: Product }) {
-  const primaryImage = product.images.find((i) => i.isPrimary) ?? product.images[0]
-  const imageUrl = primaryImage?.url ? `${IMG_BASE}${primaryImage.url}` : null
-  const firstVariant = product.variants.find((v) => v.isActive && v.stock > 0) ?? product.variants[0]
-  const basePrice = firstVariant?.priceParticulier ?? 0
-  const discountRaw = firstVariant?.discountParticulier ?? null
-  const displayPrice = discountRaw != null ? Math.round(basePrice * (1 - discountRaw / 100)) : Math.round(basePrice)
-  const hasDiscount = discountRaw != null
-  const discountPct = hasDiscount ? Math.round(discountRaw!) : null
-  const isRupture = product.status === "OUT_OF_STOCK" || product.variants.filter((v) => v.isActive).every((v) => v.stock === 0)
+import ProductCard2 from "@/components/card/ProductCard2"
+import { showAddToCartToast } from "@/components/toast/AddToCart"
 
-  return (
-    <Link href={`/boutique/${product.slug}`} className="block group flex-shrink-0">
-      <div className="relative rounded-2xl overflow-hidden aspect-square" style={{ backgroundColor: isRupture ? "#f3f3f3" : "#F8F8F8" }}>
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={product.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            style={{ filter: isRupture ? "grayscale(0.1) opacity(0.5)" : "none" }}
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" strokeWidth="1.2">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21,15 16,10 5,21" />
-            </svg>
-          </div>
-        )}
-
-        {hasDiscount && discountPct && !isRupture && (
-          <div className="absolute top-2 left-2 w-10 h-9 flex items-center justify-center bg-[#E8642A] text-white text-[10px] font-bold rounded-xl z-10">
-            -{discountPct}%
-          </div>
-        )}
-
-        {isRupture && (
-          <div className="absolute bottom-2 left-2 right-2 flex justify-center">
-            <span className="text-[9px] font-bold uppercase tracking-widest text-white bg-black/50 px-2.5 py-1 rounded-lg">
-              Rupture de stock
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="pt-2.5">
-        <p className={`text-xs sm:text-sm font-bold truncate leading-tight ${isRupture ? "text-gray-400" : "text-black"}`}>
-          {product.title}
-        </p>
-        <div className="mt-1 flex items-baseline gap-1.5">
-          <span className={`text-sm font-bold ${isRupture ? "text-gray-400" : "text-black"}`}>
-            {isRupture ? Math.round(basePrice) : displayPrice} MAD
-          </span>
-          {hasDiscount && !isRupture && (
-            <span className="text-[10px] text-gray-400 line-through">
-              {Math.round(basePrice)} MAD
-            </span>
-          )}
-        </div>
-      </div>
-    </Link>
-  )
+function RelatedProductCard({ product, accountType }: { product: Product; accountType: "PARTICULIER" | "PROFESSIONNEL" | null }) {
+  return <ProductCard2 product={product as any} accountType={accountType} />
 }
 
 function CircleArrow({ dir, disabled, onClick }: { dir: "left" | "right"; disabled: boolean; onClick: () => void }) {
@@ -157,7 +99,7 @@ function CircleArrow({ dir, disabled, onClick }: { dir: "left" | "right"; disabl
   )
 }
 
-function RelatedCarousel({ product }: { product: Product }) {
+function RelatedCarousel({ product, accountType }: { product: Product; accountType: "PARTICULIER" | "PROFESSIONNEL" | null }) {
   const [related, setRelated] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -277,7 +219,7 @@ function RelatedCarousel({ product }: { product: Product }) {
                   marginRight: isLast ? "5vw" : "0",
                 }}
               >
-                <RelatedProductCard product={p} />
+                <RelatedProductCard product={p} accountType={accountType} />
               </div>
             )
           })}
@@ -371,6 +313,7 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
       })
     }
     setAdded(true)
+    showAddToCartToast()
     setTimeout(() => setAdded(false), 1800)
   }
 
@@ -680,24 +623,12 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
             </div>
 
             <div className="flex gap-3">
-              {isPro ? (
-                <>
-                  <button disabled={isRupture}
-                    className="h-12 flex items-center justify-center rounded-full border-2 border-[#295DA9] text-[#295DA9] text-sm font-bold transition-all cursor-pointer disabled:opacity-40 hover:bg-[#295DA9]/5"
-                    style={{ width: "40%" }}>Ajouter au devis</button>
-                  <a href={isRupture ? undefined : waLink} target={isRupture ? undefined : "_blank"} rel="noopener noreferrer"
-                    className={`h-12 flex items-center justify-center gap-2 rounded-full text-white text-sm font-bold transition-all ${isRupture ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:opacity-90"}`}
-                    style={{ width: "60%", backgroundColor: isRupture ? "#9ca3af" : "#25D366" }}>
-                    <WhatsAppIcon />Commander sur WhatsApp
-                  </a>
-                </>
-              ) : (
-                <a href={isRupture ? undefined : waLink} target={isRupture ? undefined : "_blank"} rel="noopener noreferrer"
-                  className={`w-full h-12 flex items-center justify-center gap-2 rounded-full text-white text-sm font-bold transition-all ${isRupture ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:opacity-90"}`}
-                  style={{ backgroundColor: isRupture ? "#9ca3af" : "#25D366" }}>
-                  <WhatsAppIcon />Commander sur WhatsApp
-                </a>
-              )}
+
+              <a href={isRupture ? undefined : waLink} target={isRupture ? undefined : "_blank"} rel="noopener noreferrer"
+                className={`w-full h-12 flex items-center justify-center gap-2 rounded-full text-white text-sm font-bold transition-all ${isRupture ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:opacity-90"}`}
+                style={{ backgroundColor: isRupture ? "#9ca3af" : "#25D366" }}>
+                <WhatsAppIcon />Commander sur WhatsApp
+              </a>
             </div>
 
             <div className="flex items-center gap-4 pt-1 flex-wrap">
@@ -1023,28 +954,13 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
           </div>
 
           <div className="flex gap-2">
-            {isPro ? (
-              <>
-                <button disabled={isRupture}
-                  className="h-11 flex items-center justify-center rounded-full border-2 border-[#295DA9] text-[#295DA9] text-xs font-bold cursor-pointer disabled:opacity-40 px-4"
-                  style={{ width: "40%" }}>
-                  Devis
-                </button>
-                <a href={waLink} target="_blank" rel="noopener noreferrer"
-                  className="h-11 flex items-center justify-center gap-1.5 rounded-full text-white text-xs font-bold"
-                  style={{ width: "60%", backgroundColor: "#25D366" }}>
-                  <WhatsAppIcon />
-                  WhatsApp
-                </a>
-              </>
-            ) : (
-              <a href={waLink} target="_blank" rel="noopener noreferrer"
-                className="w-full h-11 flex items-center justify-center gap-2 rounded-full text-white text-sm font-bold"
-                style={{ backgroundColor: "#25D366" }}>
-                <WhatsAppIcon />
-                Commander sur WhatsApp
-              </a>
-            )}
+
+            <a href={waLink} target="_blank" rel="noopener noreferrer"
+              className="w-full h-11 flex items-center justify-center gap-2 rounded-full text-white text-sm font-bold"
+              style={{ backgroundColor: "#25D366" }}>
+              <WhatsAppIcon />
+              Commander sur WhatsApp
+            </a>
           </div>
         </div>
       </div>

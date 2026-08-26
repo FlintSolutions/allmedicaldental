@@ -6,6 +6,7 @@ import { CartProvider } from "@/context/CartContext"
 import { WishlistProvider } from "@/context/WishlistContext"
 import Footer from "./footer"
 import { getFooterSettings } from "./footer.actions"
+import AddToCartToast from "@/components/toast/AddToCart"
 
 const BASE_URL = process.env.FRONTEND_URL!
 
@@ -196,6 +197,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <CartProvider>
             <WishlistProvider>
               <NavbarWrapper />
+              <AddToCartToast />
               {children}
               <Footer />
             </WishlistProvider>

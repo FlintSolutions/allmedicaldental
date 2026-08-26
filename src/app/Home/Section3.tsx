@@ -149,7 +149,7 @@ export default function Section3({ data }: Props) {
     <section className="w-full py-14 lg:py-20 bg-white overflow-hidden">
 
       <div className="hidden lg:flex flex-col gap-4 w-[90%] mx-auto">
-        <h2 className="text-3xl lg:text-5xl font-black text-gray-900">Meilleures ventes</h2>
+        <h2 className="text-3xl lg:text-5xl font-black text-gray-900" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>Meilleures ventes</h2>
 
         <div
           ref={bottomRowRef}
@@ -185,7 +185,7 @@ export default function Section3({ data }: Props) {
                 style={{ backgroundColor: "#F8F8F8", height: rowHeight }}
               >
                 <div className="flex flex-col justify-center gap-5 p-8" style={{ width: "60%" }}>
-                  <h3 className="text-5xl max-w-[90%] font-black text-gray-900 leading-tight">{data.header}</h3>
+                  <h3 className="text-5xl max-w-[80%] font-black text-gray-900 leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
                   {data.description && (
                     <p className="text-xl max-w-[90%] text-gray-500 leading-relaxed">{data.description}</p>
                   )}
@@ -223,7 +223,7 @@ export default function Section3({ data }: Props) {
       <div className="flex lg:hidden flex-col gap-5">
 
         <div className="w-[90%] mx-auto">
-          <h2 className="text-3xl font-black text-gray-900">Meilleures ventes</h2>
+          <h2 className="text-3xl font-black text-gray-900" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>Meilleures ventes</h2>
         </div>
 
         <div className="w-[90%] mx-auto">
@@ -232,7 +232,7 @@ export default function Section3({ data }: Props) {
             style={{ minHeight: 200, backgroundColor: "#F8F8F8" }}
           >
             <div className="flex flex-col justify-center gap-3 p-5 z-10" style={{ width: "55%", maxWidth: "60%" }}>
-              <h3 className="text-xl font-black text-gray-900 leading-tight">{data.header}</h3>
+              <h3 className="text-xl font-black text-gray-900 leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
               {data.description && (
                 <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">{data.description}</p>
               )}
