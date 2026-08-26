@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import { getProduct } from "./actions"
+import { getProduct, getWhatsapp } from "./actions"
 import ProductPageClient from "./ProductPageClient"
 
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const product = await getProduct(slug)
+  const [product, whatsapp] = await Promise.all([getProduct(slug), getWhatsapp()])
   if (!product) notFound()
 
   const primaryImage = product.images.find(i => i.isPrimary) ?? product.images[0]
@@ -154,7 +154,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         }}
       />
 
-      <ProductPageClient product={product} />
+      <ProductPageClient product={product} whatsapp={whatsapp} />
     </>
   )
 }

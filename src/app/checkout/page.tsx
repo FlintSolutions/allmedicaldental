@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
 import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
-import { placeOrderAction, getShippingFee, getCities, getUserAddresses, CheckoutState } from "./actions"
+import { placeOrderAction, getShippingFee, getCities, getUserAddresses, getShippingThreshold, CheckoutState } from "./actions"
 
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 
@@ -93,6 +93,7 @@ export default function CheckoutPage() {
     const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null)
     const [city, setCity] = useState("")
     const [shippingFee, setShippingFee] = useState(0)
+    const [freeShipping, setFreeShipping] = useState(false)
     const [paymentMethod, setPaymentMethod] = useState<"COD" | "CMI">("COD")
     const [saveAddress, setSaveAddress] = useState(false)
     const [orderDone, setOrderDone] = useState(false)
@@ -105,49 +106,7 @@ export default function CheckoutPage() {
     const [promoError, setPromoError] = useState<string | null>(null)
     const [btnError, setBtnError] = useState<string | null>(null)
     const btnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-    useEffect(() => {
-        getCities().then(setCities).catch(() => { })
-        if (user) getUserAddresses().then(setAddresses).catch(() => { })
-    }, [user])
-
-    useEffect(() => {
-        if (profile) {
-            setAddressStr(profile.deliveryAddress ?? "")
-            setCity(profile.deliveryCity ?? "")
-            setPostalCode(profile.deliveryPostalCode ?? "")
-        }
-    }, [profile])
-
-    useEffect(() => {
-        if (selectedAddressId !== null) {
-            const addr = addresses.find(a => a.id === selectedAddressId)
-            if (addr) {
-                setAddressStr(addr.address)
-                setCity(addr.city)
-                setPostalCode(addr.postalCode)
-            }
-        }
-    }, [selectedAddressId])
-
-    useEffect(() => {
-        if (!city) { setShippingFee(0); return }
-        getShippingFee(city).then(setShippingFee)
-    }, [city])
-
-    useEffect(() => {
-        if (!state) return
-        if (state.success && state.orderCode) {
-            setOrderCode(state.orderCode)
-            setOrderDone(true)
-            clearCart()
-        }
-        if (!state.success && state.error) {
-            setBtnError(state.error)
-            if (btnTimerRef.current) clearTimeout(btnTimerRef.current)
-            btnTimerRef.current = setTimeout(() => setBtnError(null), 5000)
-        }
-    }, [state?.ts])
+    const purchaseDataRef = useRef<{ value: number; content_ids: string[] } | null>(null)
 
     const ic = "w-full px-4 py-3 rounded-xl border border-gray-200 bg-[#F8F8F8] text-sm text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#295DA9]/20 focus:border-[#295DA9] transition-all"
     const lc = "block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide"
@@ -169,8 +128,71 @@ export default function CheckoutPage() {
             subtotalLine: finalPrice * i.qty,
         }
     })
-
     const subtotal = itemsSnapshot.reduce((s, i) => s + i.subtotalLine, 0)
+    const promoDiscount = promoApplied
+        ? promoApplied.type === "PERCENTAGE"
+            ? subtotal * (promoApplied.value / 100)
+            : promoApplied.value
+        : 0
+
+    useEffect(() => {
+        getCities().then(setCities).catch(() => { })
+        if (user) getUserAddresses().then(setAddresses).catch(() => { })
+    }, [user])
+    useEffect(() => {
+        if (profile) {
+            setAddressStr(profile.deliveryAddress ?? "")
+            setCity(profile.deliveryCity ?? "")
+            setPostalCode(profile.deliveryPostalCode ?? "")
+        }
+    }, [profile])
+    useEffect(() => {
+        if (selectedAddressId !== null) {
+            const addr = addresses.find(a => a.id === selectedAddressId)
+            if (addr) {
+                setAddressStr(addr.address)
+                setCity(addr.city)
+                setPostalCode(addr.postalCode)
+            }
+        }
+    }, [selectedAddressId])
+    useEffect(() => {
+        getShippingThreshold().then(threshold => {
+            setFreeShipping(subtotal >= threshold)
+        })
+    }, [subtotal])
+
+    useEffect(() => {
+        if (!city || freeShipping) { setShippingFee(0); return }
+        getShippingFee(city).then(fee => setShippingFee(fee))
+    }, [city, freeShipping])
+    useEffect(() => {
+        if (!state) return
+        if (state.success && state.orderCode) {
+            setOrderCode(state.orderCode)
+            setOrderDone(true)
+            purchaseDataRef.current = {
+                value: Math.round((subtotal - promoDiscount + shippingFee) * 1.2),
+                content_ids: itemsSnapshot.map(i => String(i.variantId)),
+            }
+            clearCart()
+        }
+        if (!state.success && state.error) {
+            setBtnError(state.error)
+            if (btnTimerRef.current) clearTimeout(btnTimerRef.current)
+            btnTimerRef.current = setTimeout(() => setBtnError(null), 5000)
+        }
+    }, [state?.ts])
+    useEffect(() => {
+        if (!orderDone || !purchaseDataRef.current) return
+        if (typeof window === "undefined" || !(window as any).fbq) return
+            ; (window as any).fbq("track", "Purchase", {
+                value: purchaseDataRef.current.value,
+                currency: "MAD",
+                content_type: "product",
+                content_ids: purchaseDataRef.current.content_ids,
+            })
+    }, [orderDone])
 
     const handleApplyPromo = async () => {
         if (!promoInput.trim()) return
@@ -198,11 +220,6 @@ export default function CheckoutPage() {
         setPromoLoading(false)
     }
 
-    const promoDiscount = promoApplied
-        ? promoApplied.type === "PERCENTAGE"
-            ? subtotal * (promoApplied.value / 100)
-            : promoApplied.value
-        : 0
 
     if (!hydrated || authLoading) {
         return (
@@ -443,7 +460,9 @@ export default function CheckoutPage() {
                                     </div>
                                     <div className="flex justify-between text-xs text-gray-500">
                                         <span>Livraison</span>
-                                        <span className="font-semibold">{shippingFee === 0 ? (city ? "Gratuite" : "—") : `${shippingFee} MAD`}</span>
+                                        <span className={`font-semibold ${freeShipping ? "text-emerald-600" : ""}`}>
+                                            {freeShipping ? "Gratuite " : city ? `${shippingFee} MAD` : "—"}
+                                        </span>
                                     </div>
                                     <div className="flex justify-between pt-2 border-t border-gray-100">
                                         <span className="text-sm font-bold text-black">Total TTC</span>
@@ -520,8 +539,7 @@ export default function CheckoutPage() {
                                     </motion.span>
                                 </AnimatePresence>
                             </motion.button>
-                            {!city && <p className="text-xs text-center text-gray-400">Sélectionnez une ville pour voir les frais de livraison</p>
-                            }
+                            {!city && !freeShipping && <p className="text-xs text-center text-gray-400">Sélectionnez une ville pour voir les frais de livraison</p>}
                         </div>
                     </div>
                 </form>

@@ -16,7 +16,7 @@ export default function HeroSection({ slides }: Props) {
     const [current, setCurrent] = useState(0)
     const [paused, setPaused] = useState(false)
     const [progress, setProgress] = useState(0)
-    const [groupHovered, setGroupHovered] = useState(false)
+    const [groupHovered, setGroupHovered] = useState<number | false>(false)
     const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
     const progressRef = useRef<ReturnType<typeof setInterval> | null>(null)
     const pausedAtRef = useRef<number>(0)
@@ -105,11 +105,11 @@ export default function HeroSection({ slides }: Props) {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -28 }}
                             transition={{ duration: 0.45, ease: "easeOut" }}
-                            className="flex flex-col gap-6 w-full lg:w-[33%] items-start break-words min-w-0"
+                            className="flex flex-col gap-6 w-full lg:w-[33%] items-start break-words min-w-0 [word-break:break-word]"
                         >
                             {slide.header && (
                                 <div
-                                    className="text-4xl lg:text-6xl font-black leading-tight text-white"
+                                    className="text-5xl lg:text-7xl font-black leading-tight text-white"
                                     dangerouslySetInnerHTML={{ __html: slide.header }}
                                 />
                             )}
@@ -162,9 +162,8 @@ export default function HeroSection({ slides }: Props) {
                                 <div
                                     className="grid grid-cols-3 gap-6 flex-shrink-0"
                                     style={{ height: "60vh", width: "calc(60vh / 3 * 3 + 24px)" }}
-                                    onMouseEnter={() => { setGroupHovered(true); setPaused(true) }}
+                                    onMouseEnter={() => { setPaused(true) }}
                                     onMouseLeave={() => { setGroupHovered(false); setPaused(false) }}
-
                                 >
                                     {slide.products.slice(0, 9).map((sp) => {
                                         const img = sp.product.images.find(x => x.isPrimary) ?? sp.product.images[0]
@@ -174,8 +173,11 @@ export default function HeroSection({ slides }: Props) {
                                                 href={`/boutique/${sp.product.slug}`}
                                                 className="rounded-xl overflow-hidden bg-white backdrop-blur-sm border border-white/20 transition-all duration-300"
                                                 style={{
-                                                    transform: groupHovered ? "scale(1.06)" : "scale(1)",
+                                                    transform: groupHovered === sp.id ? "scale(1.12)" : "scale(1)",
+                                                    opacity: groupHovered && groupHovered !== sp.id ? 0.6 : 1,
                                                 }}
+                                                onMouseEnter={() => setGroupHovered(sp.id)}
+                                                onMouseLeave={() => setGroupHovered(false)}
                                             >
                                                 {img ? (
                                                     <img src={`${IMG_BASE}${img.url}`} alt={sp.product.title} className="w-full h-full object-cover" />

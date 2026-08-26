@@ -1,12 +1,11 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
 import "./globals.css"
 import NavbarWrapper from "@/components/navbar"
 import { AuthProvider } from "@/context/AuthContext"
 import { CartProvider } from "@/context/CartContext"
 import { WishlistProvider } from "@/context/WishlistContext"
-
-const inter = Inter({ subsets: ["latin"] })
+import Footer from "./footer"
+import { getFooterSettings } from "./footer.actions"
 
 const BASE_URL = process.env.FRONTEND_URL!
 
@@ -92,12 +91,58 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getFooterSettings()
+  const pixelId = settings.metaPixel ?? null
+
   return (
     <html lang="fr">
       <head>
         <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
+        <style dangerouslySetInnerHTML={{
+          __html: `
+            #page-loader {
+              position: fixed;
+              inset: 0;
+              width: 100vw;
+              height: 100vh;
+              background: #ffffff;
+              z-index: 99999999;
+              pointer-events: none;
+              animation: loaderFadeOut 0.5s ease-out 1s forwards;
+            }
+            @keyframes loaderFadeOut {
+              from { opacity: 1; }
+              to { opacity: 0; visibility: hidden; }
+            }
+          `
+        }} />
+        {pixelId && (
+          <>
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `
+                  !function(f,b,e,v,n,t,s)
+                  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                  n.queue=[];t=b.createElement(e);t.async=!0;
+                  t.src=v;s=b.getElementsByTagName(e)[0];
+                  s.parentNode.insertBefore(t,s)}(window, document,'script',
+                  'https://connect.facebook.net/en_US/fbevents.js');
+                  fbq('init', '${pixelId}');
+                  fbq('track', 'PageView');
+                `,
+              }}
+            />
+            <noscript
+              dangerouslySetInnerHTML={{
+                __html: `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1"/>`,
+              }}
+            />
+          </>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -145,12 +190,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className={`${inter.className} min-h-screen`} style={{ backgroundColor: "#ffffff" }} suppressHydrationWarning>
+      <body className="min-h-screen" style={{ backgroundColor: "#ffffff" }} suppressHydrationWarning>
+        <div id="page-loader" />
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
               <NavbarWrapper />
               {children}
+              <Footer />
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
+import { useRef, useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import ProductCard from "@/components/card/ProductCard"
 import { useAuth } from "@/context/AuthContext"
@@ -10,7 +12,7 @@ const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 
 type Props = { data: Section3Data }
 
-function FeaturedCard({ product }: { product: Section3Product }) {
+function FeaturedCard({ product, height }: { product: Section3Product; height?: number }) {
   const variant = product.variants.find(v => v.isActive) ?? product.variants[0]
   const img = product.images.find(x => x.isPrimary) ?? product.images[0]
   const hasDiscount = variant?.discountParticulier != null
@@ -20,10 +22,11 @@ function FeaturedCard({ product }: { product: Section3Product }) {
   const original = hasDiscount ? Math.round(variant.priceParticulier) : null
 
   return (
-    <Link href={`/boutique/${product.slug}`} className="block h-full">
+    <Link href={`/boutique/${product.slug}`} className="block" style={{ height: height ? `${height}px` : "100%" }}>
       <div
-        className="relative rounded-2xl overflow-hidden h-full flex flex-col"
+        className="relative rounded-2xl overflow-hidden flex flex-col"
         style={{
+          height: "100%",
           backgroundImage: `url(/section3card.png)`,
           backgroundSize: "cover",
           backgroundPosition: "center",
@@ -63,64 +66,173 @@ const CartSvg = ({ size = 19 }: { size?: number }) => (
   </svg>
 )
 
+function CircleArrow({ dir, disabled, onClick }: { dir: "left" | "right"; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${disabled ? "bg-gray-200 text-gray-400 cursor-not-allowed" : "bg-[#2579C8] text-white hover:bg-[#1a6ab8]"}`}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        {dir === "left" ? <polyline points="15,18 9,12 15,6" /> : <polyline points="9,6 15,12 9,18" />}
+      </svg>
+    </button>
+  )
+}
+
 export default function Section3({ data }: Props) {
   const { accountType } = useAuth()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const productCardRef = useRef<HTMLDivElement>(null)
+  const [mobileCardHeight, setMobileCardHeight] = useState<number | undefined>(undefined)
+  const bottomRowRef = useRef<HTMLDivElement>(null)
+  const [rowHeight, setRowHeight] = useState<number | undefined>(undefined)
+
+  const measureBottomRow = useCallback(() => {
+    if (!bottomRowRef.current) return
+    const firstCard = bottomRowRef.current.firstElementChild as HTMLElement | null
+    if (!firstCard) return
+    const h = firstCard.getBoundingClientRect().height
+    if (h > 0) setRowHeight(h)
+  }, [])
+
+  const measureMobileCard = useCallback(() => {
+    if (!productCardRef.current) return
+    const h = productCardRef.current.getBoundingClientRect().height
+    if (h > 0) setMobileCardHeight(h)
+  }, [])
+
+  useEffect(() => {
+    measureBottomRow()
+    const ro = new ResizeObserver(measureBottomRow)
+    if (bottomRowRef.current) ro.observe(bottomRowRef.current)
+    return () => ro.disconnect()
+  }, [measureBottomRow, data])
+
+  useEffect(() => {
+    measureMobileCard()
+    const ro = new ResizeObserver(measureMobileCard)
+    if (productCardRef.current) ro.observe(productCardRef.current)
+    return () => ro.disconnect()
+  }, [measureMobileCard, data])
+
   if (!data) return null
 
-  return (
-    <section className="w-full py-14 lg:py-20 bg-white">
-      <div className="w-[90%] mx-auto flex flex-col gap-6">
+  const carouselItems = [
+    ...(data.product1 ? [{ type: "featured" as const, product: data.product1, key: "f1" }] : []),
+    ...(data.product2 ? [{ type: "featured" as const, product: data.product2, key: "f2" }] : []),
+    ...data.featuredProducts.slice(0, 3).map(fp => ({ type: "regular" as const, product: fp.product, key: `fp-${fp.id}` })),
+  ]
 
-        <div className="hidden lg:flex flex-col gap-4">
-          <h2 className="text-2xl lg:text-3xl font-black text-gray-900">Meilleures ventes</h2>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="col-span-1">
-              {data.product1
-                ? <FeaturedCard product={data.product1} />
-                : <div className="aspect-square rounded-2xl bg-gray-100" />}
-            </div>
-            <div className="col-span-3 rounded-2xl overflow-hidden flex flex-row" style={{ backgroundColor: "#F8F8F8" }}>
-              <div className="w-1/2 flex flex-col justify-center gap-5 p-8">
-                <h3 className="text-2xl font-black text-gray-900 leading-tight">{data.header}</h3>
-                {data.description && (
-                  <p className="text-base text-gray-500 leading-relaxed">{data.description}</p>
-                )}
-                {data.buttonHref && (
-                  <Link href={data.buttonHref} className="self-start flex items-center gap-2 px-5 py-3 rounded-full bg-[#2579C8] text-white text-sm font-bold hover:bg-[#1a6ab8] transition-colors">
-                    Tout voir
-                    <CartSvg />
-                  </Link>
-                )}
-              </div>
-              <div className="w-1/2 overflow-hidden">
-                {data.image
-                  ? <img src={`${IMG_BASE}${data.image}`} alt="" className="w-full h-full object-cover" />
-                  : <div className="w-full h-full" style={{ backgroundColor: "#F8F8F8" }} />}
-              </div>
-            </div>
+  const cardWidthVw = 42.5
+  const gapVw = 5
+
+  const scrollTo = (index: number) => {
+    if (!scrollRef.current) return
+    const clampedIndex = Math.max(0, Math.min(index, carouselItems.length - 1))
+    const vw = window.innerWidth / 100
+    const cardWidth = cardWidthVw * vw
+    const gap = gapVw * vw
+    const offset = clampedIndex * (cardWidth + gap)
+    scrollRef.current.scrollTo({ left: offset, behavior: "smooth" })
+    setCurrentIndex(clampedIndex)
+  }
+
+  const goLeft = () => scrollTo(currentIndex - 1)
+  const goRight = () => scrollTo(currentIndex + 1)
+
+  const firstRegularIndex = carouselItems.findIndex(x => x.type === "regular")
+  const hasNoRegular = firstRegularIndex === -1
+
+  return (
+    <section className="w-full py-14 lg:py-20 bg-white overflow-hidden">
+
+      <div className="hidden lg:flex flex-col gap-4 w-[90%] mx-auto">
+        <h2 className="text-3xl lg:text-5xl font-black text-gray-900">Meilleures ventes</h2>
+
+        <div
+          ref={bottomRowRef}
+          className="grid grid-cols-4 gap-4"
+          style={{
+            visibility: rowHeight ? "hidden" : "visible",
+            position: rowHeight ? "absolute" : "static",
+            pointerEvents: rowHeight ? "none" : "auto",
+          }}
+        >
+          <div className="col-span-1">
+            {data.product2
+              ? <ProductCard product={data.product2 as any} accountType={accountType} />
+              : <div className="rounded-2xl bg-gray-100 h-64" />}
           </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="col-span-1">
-              {data.product2
-                ? <FeaturedCard product={data.product2} />
-                : <div className="aspect-square rounded-2xl bg-gray-100" />}
+          {data.featuredProducts.slice(0, 3).map(fp => (
+            <div key={fp.id} className="col-span-1">
+              <ProductCard product={fp.product as any} accountType={accountType} />
             </div>
-            {data.featuredProducts.slice(0, 3).map(fp => (
-              <div key={fp.id} className="col-span-1">
-                <ProductCard product={fp.product as any} accountType={accountType} />
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
 
-        <div className="flex lg:hidden flex-col gap-5">
-          <h2 className="text-2xl font-black text-gray-900">Meilleures ventes</h2>
+        {rowHeight && (
+          <>
+            <div className="grid grid-cols-4 gap-4" style={{ height: rowHeight }}>
+              <div className="col-span-1">
+                {data.product1
+                  ? <FeaturedCard product={data.product1} height={rowHeight} />
+                  : <div className="rounded-2xl bg-gray-100" style={{ height: rowHeight }} />}
+              </div>
+              <div
+                className="col-span-3 rounded-2xl overflow-hidden flex flex-row"
+                style={{ backgroundColor: "#F8F8F8", height: rowHeight }}
+              >
+                <div className="flex flex-col justify-center gap-5 p-8" style={{ width: "60%" }}>
+                  <h3 className="text-5xl max-w-[90%] font-black text-gray-900 leading-tight">{data.header}</h3>
+                  {data.description && (
+                    <p className="text-xl max-w-[90%] text-gray-500 leading-relaxed">{data.description}</p>
+                  )}
+                  {data.buttonHref && (
+                    <Link href={data.buttonHref} className="self-start flex items-center gap-2 px-5 py-3 rounded-full bg-[#2579C8] text-white text-sm font-bold hover:bg-[#1a6ab8] transition-colors">
+                      Tout voir
+                      <CartSvg />
+                    </Link>
+                  )}
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  {data.image
+                    ? <img src={`${IMG_BASE}${data.image}`} alt="" className="h-full w-auto object-cover" style={{ maxWidth: "none" }} />
+                    : <div className="w-full h-full" style={{ backgroundColor: "#F8F8F8" }} />}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-4" style={{ height: rowHeight }}>
+              <div className="col-span-1">
+                {data.product2
+                  ? <FeaturedCard product={data.product2} height={rowHeight} />
+                  : <div className="rounded-2xl bg-gray-100" style={{ height: rowHeight }} />}
+              </div>
+              {data.featuredProducts.slice(0, 3).map(fp => (
+                <div key={fp.id} className="col-span-1" style={{ height: rowHeight }}>
+                  <ProductCard product={fp.product as any} accountType={accountType} />
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="flex lg:hidden flex-col gap-5">
+
+        <div className="w-[90%] mx-auto">
+          <h2 className="text-3xl font-black text-gray-900">Meilleures ventes</h2>
+        </div>
+
+        <div className="w-[90%] mx-auto">
           <div
             className="relative rounded-2xl overflow-hidden flex flex-row items-stretch"
-            style={{ minHeight: 400, backgroundColor: "#F8F8F8" }}
+            style={{ minHeight: 200, backgroundColor: "#F8F8F8" }}
           >
-            <div className="flex-1 flex flex-col justify-center gap-3 p-5 z-10">
-              <h3 className="text-lg font-black text-gray-900 leading-tight">{data.header}</h3>
+            <div className="flex flex-col justify-center gap-3 p-5 z-10" style={{ width: "55%", maxWidth: "60%" }}>
+              <h3 className="text-xl font-black text-gray-900 leading-tight">{data.header}</h3>
               {data.description && (
                 <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">{data.description}</p>
               )}
@@ -132,33 +244,70 @@ export default function Section3({ data }: Props) {
               )}
             </div>
             {data.image && (
-              <div className="w-36 flex-shrink-0 overflow-hidden rounded-r-2xl">
+              <div className="overflow-hidden rounded-r-2xl" style={{ width: "45%" }}>
                 <img src={`${IMG_BASE}${data.image}`} alt="" className="w-full h-full object-cover" />
               </div>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            {data.product1 && (
-              <div className="col-span-1" style={{ minHeight: 220 }}>
-                <FeaturedCard product={data.product1} />
+        </div>
+
+        <div
+          style={{
+            position: "absolute",
+            visibility: "hidden",
+            pointerEvents: "none",
+            width: `${cardWidthVw}vw`,
+          }}
+          ref={productCardRef}
+        >
+          {carouselItems.find(x => x.type === "regular") && (
+            <ProductCard
+              product={carouselItems.find(x => x.type === "regular")!.product as any}
+              accountType={accountType}
+            />
+          )}
+        </div>
+
+        <div
+          ref={scrollRef}
+          className="flex overflow-x-auto w-full"
+          style={{
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+            WebkitOverflowScrolling: "touch" as React.CSSProperties["WebkitOverflowScrolling"],
+          }}
+        >
+          {carouselItems.map((item, i) => {
+            const isLast = i === carouselItems.length - 1
+            return (
+              <div
+                key={item.key}
+                data-card
+                style={{
+                  width: `${cardWidthVw}vw`,
+                  flexShrink: 0,
+                  marginLeft: `${gapVw}vw`,
+                  marginRight: isLast ? `${gapVw}vw` : "0",
+                  height: mobileCardHeight ? `${mobileCardHeight}px` : "auto",
+                }}
+              >
+                {item.type === "featured"
+                  ? <FeaturedCard product={item.product as Section3Product} height={mobileCardHeight} />
+                  : <div style={{ height: mobileCardHeight ? `${mobileCardHeight}px` : "auto" }}>
+                    <ProductCard product={item.product as any} accountType={accountType} />
+                  </div>}
               </div>
-            )}
-            {data.product2 && (
-              <div className="col-span-1" style={{ minHeight: 220 }}>
-                <FeaturedCard product={data.product2} />
-              </div>
-            )}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {data.featuredProducts.slice(0, 3).map(fp => (
-              <div key={fp.id}>
-                <ProductCard product={fp.product as any} accountType={accountType} />
-              </div>
-            ))}
-          </div>
+            )
+          })}
+        </div>
+
+        <div className="flex items-center justify-center gap-3">
+          <CircleArrow dir="left" disabled={currentIndex === 0} onClick={goLeft} />
+          <CircleArrow dir="right" disabled={currentIndex === carouselItems.length - 1} onClick={goRight} />
         </div>
 
       </div>
+
     </section>
   )
 }

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -90,13 +89,10 @@ function WhatsAppIcon({ size = 18 }: { size?: number }) {
   )
 }
 
-const FREE_SHIPPING_THRESHOLD = 700
-
-function FreeShippingBar({ total }: { total: number }) {
-  const progress = Math.min((total / FREE_SHIPPING_THRESHOLD) * 100, 100)
-  const remaining = Math.max(FREE_SHIPPING_THRESHOLD - total, 0)
-  const reached = total >= FREE_SHIPPING_THRESHOLD
-
+function FreeShippingBar({ total, threshold }: { total: number; threshold: number }) {
+  const progress = Math.min((total / threshold) * 100, 100)
+  const remaining = Math.max(threshold - total, 0)
+  const reached = total >= threshold
   return (
     <div className={`px-4 py-3 rounded-2xl space-y-2 border ${reached ? "bg-emerald-50 border-emerald-100" : "bg-[#295DA9]/5 border-[#295DA9]/10"}`}>
       <div className="flex items-center justify-between">
@@ -106,7 +102,7 @@ function FreeShippingBar({ total }: { total: number }) {
             : <><span className="font-bold">{Math.round(remaining)} MAD</span> pour la livraison offerte</>
           }
         </p>
-        <p className={`text-[10px] font-medium ${reached ? "text-emerald-500" : "text-[#295DA9]/60"}`}>dès {FREE_SHIPPING_THRESHOLD} MAD</p>
+        <p className={`text-[10px] font-medium ${reached ? "text-emerald-500" : "text-[#295DA9]/60"}`}>dès {threshold} MAD</p>
       </div>
       <div className={`h-1.5 rounded-full overflow-hidden ${reached ? "bg-emerald-100" : "bg-[#295DA9]/15"}`}>
         <motion.div
@@ -121,12 +117,12 @@ function FreeShippingBar({ total }: { total: number }) {
   )
 }
 
-export default function CartClient() {
+export default function CartClient({ whatsapp, shippingThreshold }: { whatsapp: string; shippingThreshold: number }) {
   const { items, removeItem, updateQty, clearCart, hydrated } = useCart()
   const { isPro } = useAuth()
   const router = useRouter()
   const [validated, setValidated] = useState<CartValidationItem[] | null>(null)
-  const [validating, setValidating] = useState(true)
+  const [initialLoading, setInitialLoading] = useState(true)
   const [quantities, setQuantities] = useState<Record<number, number>>({})
   const [generatingDevis, setGeneratingDevis] = useState(false)
   const [devisError, setDevisError] = useState<string | null>(null)
@@ -139,8 +135,7 @@ export default function CartClient() {
   }, [items])
 
   const runValidation = useCallback(async (currentItems: typeof items) => {
-    if (currentItems.length === 0) { setValidated([]); setValidating(false); return }
-    setValidating(true)
+    if (currentItems.length === 0) { setValidated([]); setInitialLoading(false); return }
     try {
       const [result] = await Promise.all([
         validateCart(
@@ -163,7 +158,7 @@ export default function CartClient() {
     } catch {
       setValidated(null)
     } finally {
-      setValidating(false)
+      setInitialLoading(false)
     }
   }, [updateQty])
 
@@ -180,6 +175,17 @@ export default function CartClient() {
     updateQty(variantId, clamped)
   }
 
+  const handleRemoveItem = (variantId: number) => {
+    removeItem(variantId)
+    setValidated(prev => prev ? prev.filter(v => v.variantId !== variantId) : null)
+    setQuantities(prev => {
+      const next = { ...prev }
+      delete next[variantId]
+      return next
+    })
+  }
+
+
   const handleGenerateDevis = async () => {
     if (!availableItems || availableItems.length === 0) return
     setGeneratingDevis(true)
@@ -193,7 +199,7 @@ export default function CartClient() {
     const result = await createDevis(snapshot)
 
     if (result.success) {
-      router.push("/devis")
+      router.push("/mesdevis")
     } else {
       setDevisError(result.error ?? "Erreur lors de la génération du devis")
       setGeneratingDevis(false)
@@ -235,9 +241,10 @@ export default function CartClient() {
     return `- ${v.title}${v.variantLabel !== "Standard" ? ` (${v.variantLabel})` : ""} × ${qty}`
   }).join("\n")}\nSous-total HT : ${Math.round(total)} MAD\nTVA (20%) : ${Math.round(total * 0.2)} MAD\nTotal TTC : ${Math.round(total * 1.2)} MAD`
 
-  const waLink = `https://wa.me/212687953709?text=${encodeURIComponent(waMessage)}`
+  const waNumber = whatsapp.replace(/\D/g, "")
+  const waLink = waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}` : "#"
 
-  if (!hydrated || validating) {
+  if (!hydrated || initialLoading) {
     return (
       <div className="min-h-screen bg-[#f9f9fb]">
         <div className="hidden lg:block w-[90%] mx-auto pt-28 pb-16">
@@ -416,7 +423,7 @@ export default function CartClient() {
             <h1 className="text-2xl sm:text-3xl font-bold text-black tracking-tight">Mon panier</h1>
             <p className="text-sm text-gray-400 mt-1">{items.length} article{items.length > 1 ? "s" : ""}</p>
           </div>
-          <button onClick={clearCart} className="text-xs text-red-400 hover:text-red-600 font-medium transition-colors cursor-pointer">
+          <button onClick={() => { clearCart(); setValidated([]) }} className="text-xs text-red-400 hover:text-red-600 font-medium transition-colors cursor-pointer">
             Vider le panier
           </button>
         </div>
@@ -438,7 +445,7 @@ export default function CartClient() {
 
         <div className="flex gap-8 items-start">
           <div className="flex-1 min-w-0 space-y-3">
-            {!isPro && <FreeShippingBar total={total} />}
+            {!isPro && <FreeShippingBar total={total} threshold={shippingThreshold} />}
             {displayList.map((v) => {
               const qty = quantities[v.variantId] ?? v.adjustedQty
               const moq = isPro ? v.currentMoqPro : v.currentMoqParticulier
@@ -475,7 +482,7 @@ export default function CartClient() {
                           <p className="text-xs text-blue-500 mt-1">Ancien prix : {Math.round(v.oldPrice)} MAD → {Math.round(v.currentPriceParticulier)} MAD</p>
                         )}
                       </div>
-                      <button onClick={() => removeItem(v.variantId)} className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-red-50 text-gray-300 hover:text-red-400 transition-colors cursor-pointer">
+                      <button onClick={() => handleRemoveItem(v.variantId)} className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-red-50 text-gray-300 hover:text-red-400 transition-colors cursor-pointer">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                           <polyline points="3,6 5,6 21,6" /><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6" />
                           <path d="M10,11v6" /><path d="M14,11v6" /><path d="M9,6V4a1,1,0,0,1,1-1h4a1,1,0,0,1,1,1V6" />
@@ -495,7 +502,7 @@ export default function CartClient() {
                       )}
                       <div className="text-right">
                         <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total HT</p>
-                        <p className="text-lg font-bold text-black leading-tight">{Math.round(total)} MAD</p>
+                        <p className="text-lg font-bold text-black leading-tight">{Math.round(lineTotal)} MAD</p>
                       </div>
                     </div>
                   </div>
@@ -524,7 +531,7 @@ export default function CartClient() {
               <p className="text-xs text-gray-400">{items.length} article{items.length > 1 ? "s" : ""}</p>
             </div>
           </div>
-          <button onClick={clearCart} className="text-[11px] text-red-400 font-semibold cursor-pointer">
+          <button onClick={() => { clearCart(); setValidated([]) }} className="text-[11px] text-red-400 font-semibold cursor-pointer">
             Vider
           </button>
         </div>
@@ -542,7 +549,7 @@ export default function CartClient() {
         </AnimatePresence>
 
         <div className="px-4 mt-3 space-y-3 pb-96">
-          {!isPro && <FreeShippingBar total={total} />}
+          {!isPro && <FreeShippingBar total={total} threshold={shippingThreshold} />}
           {displayList.map((v) => {
             const qty = quantities[v.variantId] ?? v.adjustedQty
             const moq = isPro ? v.currentMoqPro : v.currentMoqParticulier
@@ -575,7 +582,7 @@ export default function CartClient() {
                         {v.status !== "ok" && <div className="mt-1"><StatusBadge status={v.status} /></div>}
                         <PricingInfo item={v} qty={qty} isPro={isPro} />
                       </div>
-                      <button onClick={() => removeItem(v.variantId)} className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 hover:text-red-400 cursor-pointer">
+                      <button onClick={() => handleRemoveItem(v.variantId)} className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 hover:text-red-400 cursor-pointer">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                           <polyline points="3,6 5,6 21,6" /><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6" />
                           <path d="M10,11v6" /><path d="M14,11v6" />

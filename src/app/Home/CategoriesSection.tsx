@@ -70,7 +70,7 @@ export default function CategoriesSection({ categories }: Props) {
             <div className="w-[90%] mx-auto mb-6 lg:mb-8">
                 <p className="text-xs font-bold text-[#2579C8] uppercase tracking-widest mb-3">Nos rayons</p>
                 <div className="flex items-center justify-between">
-                    <h2 className="text-2xl lg:text-3xl font-black text-gray-900">Parcourir par catégorie</h2>
+                    <h2 className="text-3xl lg:text-5xl font-black text-gray-900">Parcourir par catégorie</h2>
                     <div className="hidden lg:flex items-center gap-2">
                         <CircleArrow dir="left" disabled={atStart} onClick={() => scroll("left")} />
                         <CircleArrow dir="right" disabled={atEnd} onClick={() => scroll("right")} />
@@ -106,7 +106,7 @@ export default function CategoriesSection({ categories }: Props) {
                             }}
                         >
                             <div className="flex items-center justify-between px-5 pt-3 pb-2">
-                                <span className="text-white font-bold text-xl leading-tight">{cat.name}</span>
+                                <span className="text-white font-bold text-3xl leading-tight">{cat.name}</span>
                                 <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0">
                                     <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M29.1407 13.2368L17.8748 13.2368L17.8748 15.1801L27.4448 15.1801L13.0623 29.5626L14.4373 30.9376L28.8198 16.5551V26.1251L30.7632 26.1251L30.7632 14.8593C30.7603 14.4298 30.5885 14.0188 30.2848 13.7151C29.9811 13.4115 29.5701 13.2396 29.1407 13.2368Z" fill="#529BFF" />
@@ -114,7 +114,7 @@ export default function CategoriesSection({ categories }: Props) {
                                 </div>
                             </div>
                             <div className="flex items-center justify-center py-2">
-                                <div className="rounded-xl overflow-hidden" style={{ width: "80%", aspectRatio: "1 / 1" }}>
+                                <div className="rounded-xl overflow-hidden" style={{ width: "68%", aspectRatio: "1 / 1" }}>
                                     {cat.image ? (
                                         <img src={`${IMG_BASE}${cat.image}`} alt={cat.name} className="w-full h-full object-cover" />
                                     ) : (
@@ -172,7 +172,7 @@ export default function CategoriesSection({ categories }: Props) {
                                 </div>
                             </div>
                             <div className="flex items-center justify-center py-1">
-                                <div className="rounded-xl overflow-hidden" style={{ width: "80%", aspectRatio: "1 / 1" }}>
+                                <div className="rounded-xl overflow-hidden" style={{ width: "68%", aspectRatio: "1 / 1" }}>
                                     {cat.image ? (
                                         <img src={`${IMG_BASE}${cat.image}`} alt={cat.name} className="w-full h-full object-cover" />
                                     ) : (

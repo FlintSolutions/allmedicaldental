@@ -41,6 +41,8 @@ export default function NotFound() {
                     La page que vous cherchez n&apos;existe pas ou a été déplacée.
                 </p>
 
+
+
                 <div className="flex flex-col items-center gap-4">
                     <div className="relative w-12 h-12">
                         <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">

@@ -87,3 +87,13 @@ export async function getRelatedProducts(categoryId: number, excludeSlug: string
     return []
   }
 }
+
+
+export async function getWhatsapp(): Promise<string> {
+  try {
+    const res = await fetch(`${API}/settings`, { cache: "no-store" })
+    if (!res.ok) return ""
+    const data = await res.json()
+    return data.whatsapp ?? ""
+  } catch { return "" }
+}

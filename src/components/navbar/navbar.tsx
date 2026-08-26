@@ -177,8 +177,7 @@ export default function Navbar({ user, categories, showPromo, showFlash }: Props
 
   const handleLogout = async () => {
     await logoutAction()
-    router.push("/connexion")
-    router.refresh()
+    window.location.replace("/")
   }
 
   const handleUserClick = () => {

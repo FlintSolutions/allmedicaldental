@@ -27,6 +27,7 @@ export default function Section4({ data }: Props) {
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
+  const [currentIndex, setCurrentIndex] = useState(0)
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 1024)
@@ -37,19 +38,30 @@ export default function Section4({ data }: Props) {
 
   if (!data || !data.category || data.products.length === 0) return null
 
-  const cardWidth = isMobile
-    ? `calc((100vw - 5vw) / 2.1)`
-    : `calc((100vw - 5vw - 0.25 * (100vw / 4.25)) / 4)`
+  const mobileCardWidthVw = 42.5
+  const mobileGapVw = 5
 
-  const gap = isMobile ? "3vw" : "1.5vw"
+  const desktopCardWidth = `calc((100vw - 5vw - 0.25 * (100vw / 4.25)) / 4)`
+  const desktopGap = "1.5vw"
 
-  const scroll = (dir: "left" | "right") => {
+  const scrollDesktop = (dir: "left" | "right") => {
     if (!scrollRef.current) return
     const card = scrollRef.current.querySelector(".sec4-card") as HTMLElement
     if (!card) return
     const cardW = card.getBoundingClientRect().width
-    const gapPx = isMobile ? window.innerWidth * 0.03 : window.innerWidth * 0.015
+    const gapPx = window.innerWidth * 0.015
     scrollRef.current.scrollBy({ left: dir === "left" ? -(cardW + gapPx) * 2 : (cardW + gapPx) * 2, behavior: "smooth" })
+  }
+
+  const scrollMobileTo = (index: number) => {
+    if (!scrollRef.current) return
+    const clampedIndex = Math.max(0, Math.min(index, data.products.length - 1))
+    const vw = window.innerWidth / 100
+    const cardWidth = mobileCardWidthVw * vw
+    const gap = mobileGapVw * vw
+    const offset = clampedIndex * (cardWidth + gap)
+    scrollRef.current.scrollTo({ left: offset, behavior: "smooth" })
+    setCurrentIndex(clampedIndex)
   }
 
   const onScroll = () => {
@@ -65,11 +77,11 @@ export default function Section4({ data }: Props) {
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
             <p className="text-xs font-bold text-[#2579C8] uppercase tracking-widest">Nos produits</p>
-            <h2 className="text-2xl lg:text-3xl font-black text-gray-900">{data.category.name}</h2>
+            <h2 className="text-3xl lg:text-5xl font-black text-gray-900">{data.category.name}</h2>
           </div>
-          <div className="flex items-center gap-2">
-            <CircleArrow dir="left" disabled={atStart} onClick={() => scroll("left")} />
-            <CircleArrow dir="right" disabled={atEnd} onClick={() => scroll("right")} />
+          <div className="hidden lg:flex items-center gap-2">
+            <CircleArrow dir="left" disabled={atStart} onClick={() => scrollDesktop("left")} />
+            <CircleArrow dir="right" disabled={atEnd} onClick={() => scrollDesktop("right")} />
           </div>
         </div>
       </div>
@@ -92,8 +104,8 @@ export default function Section4({ data }: Props) {
               key={product.id}
               className="sec4-card flex-shrink-0"
               style={{
-                width: cardWidth,
-                marginLeft: isFirst ? "5vw" : gap,
+                width: isMobile ? `${mobileCardWidthVw}vw` : desktopCardWidth,
+                marginLeft: isFirst ? "5vw" : isMobile ? `${mobileGapVw}vw` : desktopGap,
                 marginRight: isLast ? "5vw" : "0",
               }}
             >
@@ -101,6 +113,11 @@ export default function Section4({ data }: Props) {
             </div>
           )
         })}
+      </div>
+
+      <div className="flex lg:hidden items-center justify-center gap-3 mt-6">
+        <CircleArrow dir="left" disabled={currentIndex === 0} onClick={() => scrollMobileTo(currentIndex - 1)} />
+        <CircleArrow dir="right" disabled={currentIndex === data.products.length - 1} onClick={() => scrollMobileTo(currentIndex + 1)} />
       </div>
     </section>
   )

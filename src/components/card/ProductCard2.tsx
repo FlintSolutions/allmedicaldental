@@ -400,6 +400,15 @@ export default function ProductCard2({ product, accountType, onAddToCart }: Prop
       stock,
       qty,
     })
+    if (typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "AddToCart", {
+        content_ids: [String(product.id)],
+        content_name: product.title,
+        content_type: "product",
+        value: Math.round(displayPrice),
+        currency: "MAD",
+      })
+    }
     onAddToCart?.(product)
     setTimeout(() => setCartAdded(false), 1500)
   }

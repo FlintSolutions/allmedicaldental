@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import { useState } from "react"
+import { useState, useRef } from "react"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { useCart } from "@/context/CartContext"
@@ -40,12 +40,27 @@ function CartSvg() {
   )
 }
 
+function CircleArrow({ dir, disabled, onClick }: { dir: "left" | "right"; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${disabled ? "bg-white/20 text-white/30 cursor-not-allowed" : "bg-white/30 text-white hover:bg-white/50"}`}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        {dir === "left" ? <polyline points="15,18 9,12 15,6" /> : <polyline points="9,6 15,12 9,18" />}
+      </svg>
+    </button>
+  )
+}
+
 const POSITIONS: { top: string; right: string }[] = [
-    { top: "57%", right: "6%" },
-    { top: "40%", right: "9%" },
-    { top: "23%", right: "12%" },
+  { top: "55%", right: "4%" },
+  { top: "37%", right: "7%" },
+  { top: "19%", right: "10%" },
 ]
-function ProductCard5({ product, index }: { product: Section3Product; index: number }) {
+
+function ProductCard5Desktop({ product, index }: { product: Section3Product; index: number }) {
   const { addItem } = useCart()
   const { accountType } = useAuth()
   const [cartAdded, setCartAdded] = useState(false)
@@ -91,6 +106,15 @@ function ProductCard5({ product, index }: { product: Section3Product; index: num
       stock,
       qty,
     })
+    if (typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "AddToCart", {
+        content_ids: [String(product.id)],
+        content_name: product.title,
+        content_type: "product",
+        value: Math.round(price * qty),
+        currency: "MAD",
+      })
+    }
     setTimeout(() => setCartAdded(false), 1500)
   }
 
@@ -103,8 +127,8 @@ function ProductCard5({ product, index }: { product: Section3Product; index: num
       style={{
         top: POSITIONS[index]?.top,
         right: POSITIONS[index]?.right,
-        width: "48vw",
-        maxWidth: 680,
+        width: "50vw",
+        maxWidth: 720,
       }}
     >
       <div
@@ -114,18 +138,18 @@ function ProductCard5({ product, index }: { product: Section3Product; index: num
           backdropFilter: "blur(20px)",
           WebkitBackdropFilter: "blur(20px)",
           border: "1px solid rgba(255,255,255,0.25)",
-          height: 200,
+          height: 240,
         }}
       >
-        <div className="flex-1 flex flex-col justify-center gap-3 p-6 min-w-0">
+        <div className="flex flex-col justify-center gap-3 p-6 min-w-0" style={{ flex: "1 1 0", overflow: "hidden" }}>
           {hasDiscount && (
             <span className="self-start px-2.5 py-1 rounded-lg bg-[#E8642A] text-white text-xs font-bold">
               -{discountPercentRaw}%
             </span>
           )}
-          <p className="text-white font-black text-lg leading-tight line-clamp-2">{product.title}</p>
+          <p className="text-white font-black text-xl leading-tight line-clamp-2">{product.title}</p>
           <div className="flex items-center gap-3">
-            <span className="text-white text-xl font-black">{price} MAD</span>
+            <span className="text-white text-2xl font-black">{price} MAD</span>
             <StarRating rating={rating} count={reviewCount} />
           </div>
           <button
@@ -147,7 +171,11 @@ function ProductCard5({ product, index }: { product: Section3Product; index: num
             )}
           </button>
         </div>
-        <Link href={`/boutique/${product.slug}`} className="flex-1 overflow-hidden min-w-0">
+        <Link
+          href={`/boutique/${product.slug}`}
+          className="flex-shrink-0 overflow-hidden"
+          style={{ width: 240, height: 240 }}
+        >
           {imageUrl ? (
             <img src={imageUrl} alt={product.title} className="w-full h-full object-cover" />
           ) : (
@@ -161,22 +189,201 @@ function ProductCard5({ product, index }: { product: Section3Product; index: num
   )
 }
 
-export default function Section5({ data }: Props) {
-  if (!data || data.products.length === 0) return null
+function ProductCard5Mobile({ product }: { product: Section3Product }) {
+  const { addItem } = useCart()
+  const { accountType } = useAuth()
+  const [cartAdded, setCartAdded] = useState(false)
+
+  const reviews = (product as any).reviews ?? []
+  const reviewCount = reviews.length
+  const rating = reviewCount > 0 ? Math.round(reviews.reduce((s: number, r: any) => s + r.rating, 0) / reviewCount) : 0
+
+  const activeVariants = product.variants.filter(v => v.isActive)
+  const firstVariant = activeVariants.find(v => v.stock > 0) ?? activeVariants[0] ?? product.variants[0]
+  const isPro = accountType === "PROFESSIONNEL"
+  const isRupture = !firstVariant || firstVariant.stock === 0
+
+  const basePrice = firstVariant?.priceParticulier ?? 0
+  const discountPercentRaw = firstVariant?.discountParticulier ?? null
+  const hasDiscount = discountPercentRaw != null
+  const price = hasDiscount ? Math.round(basePrice * (1 - discountPercentRaw! / 100)) : Math.round(basePrice)
+
+  const img = product.images.find(x => x.isPrimary) ?? product.images[0]
+  const imageUrl = img?.url ? `${IMG_BASE}${img.url}` : null
+
+  const handleCart = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (isRupture || !firstVariant) return
+    setCartAdded(true)
+    const stock = firstVariant.stock
+    const moqPart = firstVariant.moqParticulier ?? 1
+    const moqProVal = firstVariant.moqPro ?? 1
+    const qty = isPro ? Math.min(moqProVal, stock) : Math.min(moqPart, stock)
+    addItem({
+      productId: product.id,
+      variantId: firstVariant.id,
+      slug: product.slug,
+      title: product.title,
+      variantLabel: firstVariant.label,
+      imageUrl: img?.url ?? null,
+      priceParticulier: firstVariant.priceParticulier,
+      discountParticulier: firstVariant.discountParticulier,
+      moqParticulier: moqPart,
+      moqPro: moqProVal,
+      pricingTiers: firstVariant.pricingTiers ?? [],
+      stock,
+      qty,
+    })
+    if (typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "AddToCart", {
+        content_ids: [String(product.id)],
+        content_name: product.title,
+        content_type: "product",
+        value: Math.round(price * qty),
+        currency: "MAD",
+      })
+    }
+    setTimeout(() => setCartAdded(false), 1500)
+  }
 
   return (
-    <section className="relative w-full overflow-hidden hidden lg:block">
-      {data.image ? (
-        <img src={`${IMG_BASE}${data.image}`} alt="" className="w-full h-auto block" />
-      ) : (
-        <div className="w-full" style={{ paddingBottom: "56.25%" }} />
-      )}
-      <div className="absolute inset-0 bg-black/20" />
-      <div className="absolute inset-0 z-10">
-        {data.products.map((sp, i) => (
-          <ProductCard5 key={sp.id} product={sp.product} index={i} />
-        ))}
+    <div
+      className="rounded-2xl overflow-hidden flex flex-row flex-shrink-0"
+      style={{
+        background: "rgba(255,255,255,0.12)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        border: "1px solid rgba(255,255,255,0.25)",
+        width: "90vw",
+        height: 220,
+      }}
+    >
+      <div className="flex flex-col justify-center gap-2.5 p-4 min-w-0" style={{ flex: "1 1 0", overflow: "hidden" }}>
+        {hasDiscount && (
+          <span className="self-start px-2 py-0.5 rounded-lg bg-[#E8642A] text-white text-[10px] font-bold">
+            -{discountPercentRaw}%
+          </span>
+        )}
+        <p className="text-white font-black text-base leading-snug line-clamp-2">{product.title}</p>
+        <div className="flex flex-col gap-1">
+          <span className="text-white text-lg font-black">{price} MAD</span>
+          <StarRating rating={rating} count={reviewCount} />
+        </div>
+        <button
+          onClick={handleCart}
+          disabled={isRupture}
+          className="flex items-center gap-1.5 self-start px-3 py-2 rounded-full text-white text-xs font-bold transition-all disabled:opacity-40 cursor-pointer"
+          style={{ backgroundColor: cartAdded ? "#10b981" : "#2579C8" }}
+        >
+          {cartAdded ? (
+            <>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"><polyline points="20,6 9,17 4,12" /></svg>
+              Ajouté !
+            </>
+          ) : (
+            <>
+              Ajouter
+              <CartSvg />
+            </>
+          )}
+        </button>
       </div>
-    </section>
+      <Link
+        href={`/boutique/${product.slug}`}
+        className="flex-shrink-0 overflow-hidden"
+        style={{ width: 220, height: 220 }}
+      >
+        {imageUrl ? (
+          <img src={imageUrl} alt={product.title} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-white/10">
+            <span className="text-white/30 text-2xl font-black">{product.title[0]}</span>
+          </div>
+        )}
+      </Link>
+    </div>
+  )
+}
+
+export default function Section5({ data }: Props) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [currentIndex, setCurrentIndex] = useState(0)
+
+  if (!data || data.products.length === 0) return null
+
+  const products = data.products.map(sp => sp.product)
+
+  const scrollTo = (index: number) => {
+    if (!scrollRef.current) return
+    const clampedIndex = Math.max(0, Math.min(index, products.length - 1))
+    const vw = window.innerWidth / 100
+    const cardWidth = 90 * vw
+    const gap = 5 * vw
+    const offset = clampedIndex * (cardWidth + gap)
+    scrollRef.current.scrollTo({ left: offset, behavior: "smooth" })
+    setCurrentIndex(clampedIndex)
+  }
+
+  return (
+    <>
+      <section className="relative w-full overflow-hidden hidden lg:block">
+        {data.image ? (
+          <img src={`${IMG_BASE}${data.image}`} alt="" className="w-full h-auto block" />
+        ) : (
+          <div className="w-full" style={{ paddingBottom: "56.25%" }} />
+        )}
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute inset-0 z-10">
+          {products.map((product, i) => (
+            <ProductCard5Desktop key={product.id} product={product} index={i} />
+          ))}
+        </div>
+      </section>
+
+      <section
+        className="relative w-full flex lg:hidden flex-col overflow-hidden py-14"
+        style={{
+          backgroundImage: data.image ? `url(${IMG_BASE}${data.image})` : undefined,
+          backgroundColor: data.image ? undefined : "#2579C8",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        <div className="absolute inset-0 bg-black/40" />
+        <div className="relative z-10 flex flex-col gap-5">
+          <div
+            ref={scrollRef}
+            className="flex overflow-x-auto"
+            style={{
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              WebkitOverflowScrolling: "touch" as React.CSSProperties["WebkitOverflowScrolling"],
+            }}
+          >
+            {products.map((product, i) => {
+              const isFirst = i === 0
+              const isLast = i === products.length - 1
+              return (
+                <div
+                  key={product.id}
+                  style={{
+                    flexShrink: 0,
+                    marginLeft: isFirst ? "5vw" : "5vw",
+                    marginRight: isLast ? "5vw" : "0",
+                  }}
+                >
+                  <ProductCard5Mobile product={product} />
+                </div>
+              )
+            })}
+          </div>
+          <div className="flex items-center justify-center gap-3">
+            <CircleArrow dir="left" disabled={currentIndex === 0} onClick={() => scrollTo(currentIndex - 1)} />
+            <CircleArrow dir="right" disabled={currentIndex === products.length - 1} onClick={() => scrollTo(currentIndex + 1)} />
+          </div>
+        </div>
+      </section>
+    </>
   )
 }

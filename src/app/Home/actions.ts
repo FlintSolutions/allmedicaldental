@@ -81,6 +81,11 @@ export type Section5Data = {
   products: { id: number; productId: number; order: number; product: Section3Product }[]
 }
 
+export type Section6Data = {
+  category: { id: number; name: string; slug: string } | null
+  products: Section3Product[]
+}
+
 export async function getHeroSlides(): Promise<HeroSlide[]> {
   try {
     const res = await fetch(`${API}/homepage/hero/public`, { cache: "no-store" })
@@ -122,6 +127,13 @@ export async function getSection5(): Promise<Section5Data | null> {
   } catch { return null }
 }
 
+export async function getSection6(): Promise<Section6Data | null> {
+  try {
+    const res = await fetch(`${API}/homepage/section6`, { cache: "no-store" })
+    if (!res.ok) return null
+    return res.json()
+  } catch { return null }
+}
 
 export async function getRandomProducts(): Promise<Section3Product[]> {
   try {
@@ -146,13 +158,13 @@ export async function getSection8(): Promise<Section8Image[]> {
 export type Section7Data = {
   id: number
   image: string | null
+  mobileImage: string | null
   title1: string | null
   title2: string | null
   type: string | null
   isLive: boolean
   expiresAt: string | null
 }
-
 export async function getSection7(): Promise<Section7Data | null> {
   try {
     const res = await fetch(`${API}/homepage/section7`, { cache: "no-store" })

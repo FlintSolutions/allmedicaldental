@@ -14,7 +14,7 @@ import { NavCategory, NavUser, logoutAction } from "./navbar.actions"
 import { useAuth } from "@/context/AuthContext"
 import { useCart } from "@/context/CartContext"
 
-const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
+const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 const NAVBAR_H = 56
 
 type DrawerType = "categories" | "search" | null
@@ -180,8 +180,7 @@ export default function MobNavbar({ user, categories, showPromo, showFlash }: Pr
   const handleLogout = async () => {
     await logoutAction()
     closeDrawer()
-    router.push("/connexion")
-    router.refresh()
+    window.location.replace("/")
   }
 
   const getProductPrice = (product: SearchProduct) => {

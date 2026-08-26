@@ -40,7 +40,7 @@ export default function ConnexionPage() {
 
   useEffect(() => {
     if (!loginState.ts) return
-    if (loginState.redirect) { window.location.href = loginState.redirect; return }
+    if (loginState.redirect) { window.location.replace(loginState.redirect); return }
     if (loginState.error) {
       setBtnError(loginState.error)
       timerRef.current = setTimeout(() => setBtnError(null), 5000)
@@ -49,7 +49,7 @@ export default function ConnexionPage() {
 
   useEffect(() => {
     if (!otpState.ts) return
-    if (otpState.redirect) { window.location.href = otpState.redirect; return }
+    if (otpState.redirect) { window.location.replace(otpState.redirect); return }
     if (otpState.error) {
       setBtnError(otpState.error)
       timerRef.current = setTimeout(() => setBtnError(null), 5000)

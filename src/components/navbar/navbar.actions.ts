@@ -89,8 +89,10 @@ export async function logoutAction() {
       headers: { Cookie: cookieHeader },
     })
     cookieStore.delete("user_access_token")
+    cookieStore.delete("user_pro_validated")
   } catch {
     const cookieStore = await cookies()
     cookieStore.delete("user_access_token")
+    cookieStore.delete("user_pro_validated")
   }
 }

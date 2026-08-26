@@ -1,6 +1,23 @@
 "use server"
-
 const API = process.env.API_URL
+
+export async function getShippingThreshold(): Promise<number> {
+  try {
+    const res = await fetch(`${API}/shipping/bar`, { cache: "no-store" })
+    if (!res.ok) return 700
+    const data = await res.json()
+    return data.threshold ?? 700
+  } catch { return 700 }
+}
+
+export async function getWhatsapp(): Promise<string> {
+  try {
+    const res = await fetch(`${API}/settings`, { cache: "no-store" })
+    if (!res.ok) return ""
+    const data = await res.json()
+    return data.whatsapp ?? ""
+  } catch { return "" }
+}
 
 export type CartValidationItem = {
   variantId: number

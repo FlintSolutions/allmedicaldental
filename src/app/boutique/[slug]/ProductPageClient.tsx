@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @next/next/no-img-element */
 "use client"
@@ -286,7 +287,7 @@ function RelatedCarousel({ product }: { product: Product }) {
   )
 }
 
-export default function ProductPageClient({ product }: { product: Product }) {
+export default function ProductPageClient({ product, whatsapp }: { product: Product; whatsapp: string }) {
   const { user, isPro } = useAuth()
   const { addItem } = useCart()
   const { isWished, toggle: toggleWishlist } = useWishlist()
@@ -360,6 +361,15 @@ export default function ProductPageClient({ product }: { product: Product }) {
       stock: selectedVariant.stock,
       qty,
     })
+    if (typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "AddToCart", {
+        content_ids: [String(product.id)],
+        content_name: product.title,
+        content_type: "product",
+        value: Math.round(displayPrice * qty),
+        currency: "MAD",
+      })
+    }
     setAdded(true)
     setTimeout(() => setAdded(false), 1800)
   }
@@ -375,7 +385,8 @@ export default function ProductPageClient({ product }: { product: Product }) {
   ] as const
 
   const characteristics = product.characteristics ? Object.entries(product.characteristics) : []
-  const waLink = `https://wa.me/212687953709?text=Bonjour, je souhaite commander : ${encodeURIComponent(product.title)} (${qty} unité${qty > 1 ? "s" : ""})`
+  const waNumber = whatsapp.replace(/\D/g, "")
+  const waLink = waNumber ? `https://wa.me/${waNumber}?text=Bonjour, je souhaite commander : ${encodeURIComponent(product.title)} (${qty} unité${qty > 1 ? "s" : ""})` : "#"
 
   return (
     <div className="min-h-screen bg-white">

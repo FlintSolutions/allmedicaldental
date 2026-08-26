@@ -78,6 +78,15 @@ export async function placeOrderAction(
   }
 }
 
+export async function getShippingThreshold(): Promise<number> {
+  try {
+    const res = await fetch(`${API}/shipping/bar`, { cache: "no-store" })
+    if (!res.ok) return 700
+    const data = await res.json()
+    return data.threshold ?? 700
+  } catch { return 700 }
+}
+
 export async function getShippingFee(city: string): Promise<number> {
   try {
     const res = await fetch(`${API}/shipping/cities/${encodeURIComponent(city)}`, { cache: "no-store" })

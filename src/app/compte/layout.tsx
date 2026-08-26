@@ -70,8 +70,7 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
 
   const handleLogout = async () => {
     await logoutAction()
-    router.push("/")
-    router.refresh()
+    window.location.replace("/")
   }
 
   if (isLoading) {

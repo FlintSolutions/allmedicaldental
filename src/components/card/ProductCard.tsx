@@ -386,22 +386,31 @@ export default function ProductCard({ product, accountType, onAddToCart }: Props
     const qty = effectivelyPro ? Math.min(moqProVal, stock) : Math.min(moqPart, stock)
 
     addItem({
-      productId: product.id,
-      variantId: firstVariant.id,
-      slug: product.slug,
-      title: product.title,
-      variantLabel: firstVariant.label,
-      imageUrl: primaryImage?.url ?? null,
-      priceParticulier: firstVariant.priceParticulier,
-      discountParticulier: firstVariant.discountParticulier,
-      moqParticulier: moqPart,
-      moqPro: moqProVal,
-      pricingTiers: firstVariant.pricingTiers ?? [],
-      stock,
-      qty,
-    })
-    onAddToCart?.(product)
-    setTimeout(() => setCartAdded(false), 1500)
+  productId: product.id,
+  variantId: firstVariant.id,
+  slug: product.slug,
+  title: product.title,
+  variantLabel: firstVariant.label,
+  imageUrl: primaryImage?.url ?? null,
+  priceParticulier: firstVariant.priceParticulier,
+  discountParticulier: firstVariant.discountParticulier,
+  moqParticulier: moqPart,
+  moqPro: moqProVal,
+  pricingTiers: firstVariant.pricingTiers ?? [],
+  stock,
+  qty,
+})
+if (typeof window !== "undefined" && (window as any).fbq) {
+  (window as any).fbq("track", "AddToCart", {
+    content_ids: [String(product.id)],
+    content_name: product.title,
+    content_type: "product",
+    value: Math.round(displayPrice),
+    currency: "MAD",
+  })
+}
+onAddToCart?.(product)
+setTimeout(() => setCartAdded(false), 1500)
   }
 
   const handleWish = async (e: React.MouseEvent) => {
