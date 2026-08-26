@@ -14,11 +14,11 @@ import { NavCategory, NavUser, logoutAction } from "./navbar.actions"
 import { useAuth } from "@/context/AuthContext"
 import { useCart } from "@/context/CartContext"
 
-const IMG_BASE = process.env.NEXT_PUBLIC_IMG_BASE ?? "http://localhost:5000"
+const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 const NAVBAR_H = 56
 
 type DrawerType = "categories" | "search" | null
-type Props = { user: NavUser | null; categories: NavCategory[] }
+type Props = { user: NavUser | null; categories: NavCategory[]; showPromo: boolean; showFlash: boolean }
 
 const Logo = () => (
   <svg width="80" height="8" viewBox="0 0 182 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -99,7 +99,7 @@ function CatItem({ cat, closeDrawer }: { cat: NavCategory; closeDrawer: () => vo
   )
 }
 
-export default function MobNavbar({ user, categories }: Props) {
+export default function MobNavbar({ user, categories, showPromo, showFlash }: Props) {
   const pathname = usePathname()
   const router = useRouter()
   const { isPro } = useAuth()
@@ -279,8 +279,8 @@ export default function MobNavbar({ user, categories }: Props) {
                 <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Navigation</p>
                 <div className="space-y-0.5">
                   {[
-                    { label: "Promotions", href: "/promotions" },
-                    { label: "Ventes flash", href: "/ventes-flash" },
+                    ...(showPromo ? [{ label: "Promotions", href: "/promotions" }] : []),
+                    ...(showFlash ? [{ label: "Ventes flash", href: "/ventes-flash" }] : []),
                     { label: "Blog", href: "/blog" },
                   ].map(item => (
                     <Link key={item.href} href={item.href} onClick={closeDrawer}

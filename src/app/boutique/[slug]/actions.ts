@@ -72,3 +72,18 @@ export async function getProduct(slug: string): Promise<Product | null> {
     return null
   }
 }
+
+export async function getRelatedProducts(categoryId: number, excludeSlug: string): Promise<Product[]> {
+  try {
+    const res = await fetch(
+      `${API}/products?categoryId=${categoryId}&status=ACTIVE&limit=12`,
+      { cache: "no-store" }
+    )
+    if (!res.ok) return []
+    const data = await res.json()
+    const products: Product[] = data.products ?? data ?? []
+    return products.filter((p) => p.slug !== excludeSlug)
+  } catch {
+    return []
+  }
+}

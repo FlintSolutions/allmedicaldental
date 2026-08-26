@@ -145,7 +145,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className={`${inter.className} min-h-screen bg-white`} suppressHydrationWarning>
+      <body className={`${inter.className} min-h-screen`} style={{ backgroundColor: "#ffffff" }} suppressHydrationWarning>
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>

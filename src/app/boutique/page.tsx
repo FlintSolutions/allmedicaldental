@@ -494,7 +494,7 @@ function BoutiqueContent() {
                         </div>
                     </aside>
 
-                    <div className="flex-1 min-w-0 lg:pt-14">
+                    <div className="flex-1 min-w-0 lg:pt-0">
                         <div className="hidden lg:flex justify-between items-center mb-5">
                             <p className="text-sm text-gray-400">
                                 {loading ? "Chargement..." : `${total} résultat${total !== 1 ? "s" : ""}`}

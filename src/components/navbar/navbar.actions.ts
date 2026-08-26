@@ -58,6 +58,28 @@ export async function getNavCategories(): Promise<NavCategory[]> {
   }
 }
 
+export async function isFlashVenteActive(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API}/flash/public`, { cache: "no-store" })
+    if (!res.ok) return false
+    const data = await res.json()
+    return data.status === "ACTIVE" && (data.items ?? []).length > 0
+  } catch {
+    return false
+  }
+}
+
+export async function hasLivePromotion(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API}/promotions/live`, { cache: "no-store" })
+    if (!res.ok) return false
+    const data = await res.json()
+    return (data.promotions ?? []).length > 0
+  } catch {
+    return false
+  }
+}
+
 export async function logoutAction() {
   try {
     const cookieStore = await cookies()

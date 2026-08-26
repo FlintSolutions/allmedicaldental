@@ -2,12 +2,13 @@
 /* eslint-disable @next/next/no-img-element */
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
 import { useAuth } from "@/context/AuthContext"
 import { useCart } from "@/context/CartContext"
 import type { Product, Variant, PricingTier } from "./actions"
+import { getRelatedProducts } from "./actions"
 import { useWishlist } from "@/context/WishlistContext"
 
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
@@ -30,7 +31,6 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
     </div>
   )
 }
-
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
@@ -60,7 +60,7 @@ function getActiveTier(tiers: PricingTier[], qty: number): PricingTier | null {
 function FlameIconColored({ color }: { color: string }) {
   return (
     <svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M4.55691 6.01804L4.55524 6.01885L4.55274 6.02048L4.55691 6.01804ZM12.852 5.86587C12.7942 5.81103 12.7298 5.76322 12.6603 5.72346C12.5621 5.66701 12.4531 5.63082 12.34 5.61713C12.2269 5.60345 12.1121 5.61256 12.0028 5.64391C11.8934 5.67525 11.7918 5.72817 11.7042 5.79938C11.6167 5.87058 11.545 5.95858 11.4936 6.05791C11.2063 6.61017 10.8104 7.10179 10.3286 7.50474C10.4024 7.09911 10.4397 6.68797 10.4403 6.27599C10.4422 5.02288 10.1039 3.79167 9.45975 2.70784C8.81563 1.62401 7.88875 0.726311 6.77359 0.106231C6.65072 0.0380629 6.51212 0.00152321 6.37082 4.66032e-05C6.22952 -0.00143001 6.09015 0.032205 5.96582 0.0977897C5.84149 0.163374 5.73629 0.258755 5.66009 0.374964C5.58389 0.491173 5.53921 0.624394 5.53025 0.762104C5.48345 1.53358 5.27682 2.28776 4.92288 2.979C4.56894 3.67023 4.07503 4.28415 3.47107 4.7836L3.2794 4.93577C2.64729 5.35083 2.08788 5.86273 1.62273 6.45176C0.899619 7.34127 0.398712 8.38307 0.159733 9.49453C-0.079246 10.606 -0.0497219 11.7565 0.245964 12.8549C0.541649 13.9533 1.09536 14.9693 1.86318 15.8223C2.63101 16.6753 3.59182 17.3419 4.66941 17.7692C4.79592 17.8195 4.93316 17.8387 5.06903 17.825C5.20491 17.8113 5.33526 17.7652 5.44861 17.6908C5.56196 17.6164 5.65483 17.5159 5.71905 17.3981C5.78328 17.2804 5.81688 17.1491 5.81691 17.0157C5.81689 16.9295 5.80283 16.8438 5.77525 16.7618C5.58924 16.0774 5.53555 15.3652 5.61691 14.6616C6.40544 16.1139 7.6714 17.265 9.2111 17.9295C9.39899 18.0113 9.61122 18.0223 9.80693 17.9605C11.0232 17.5771 12.1188 16.8964 12.9898 15.9831C13.8608 15.0698 14.4781 13.9542 14.7833 12.7423C15.0884 11.5304 15.0711 10.2625 14.7331 9.05892C14.395 7.85538 13.7475 6.75622 12.852 5.86587ZM9.59777 16.3069C8.87121 15.9477 8.23028 15.443 7.7167 14.8259C7.20312 14.2087 6.82839 13.4928 6.61692 12.7249C6.55236 12.4662 6.50228 12.2044 6.46692 11.9404C6.4432 11.7723 6.36627 11.6157 6.24689 11.4924C6.1275 11.3691 5.97163 11.2853 5.80108 11.2528C5.74863 11.243 5.69533 11.2381 5.64191 11.2382C5.49549 11.238 5.35162 11.2756 5.22478 11.347C5.09795 11.4184 4.99262 11.5212 4.91941 11.645C4.22815 12.8097 3.88059 14.1385 3.91524 15.4843C3.30703 15.0226 2.79871 14.4477 2.41974 13.7928C2.04077 13.1379 1.7987 12.4161 1.70754 11.6692C1.61638 10.9222 1.67796 10.1651 1.8887 9.44155C2.09944 8.71803 2.45516 8.04256 2.93523 7.45428C3.30025 6.99239 3.7399 6.59167 4.23691 6.26785C4.25844 6.25389 4.2793 6.23896 4.29941 6.2231C4.29941 6.2231 4.54607 6.02373 4.55441 6.01966C5.74199 5.03907 6.58678 3.72119 6.97109 2.24962C7.87895 3.06935 8.48423 4.15886 8.69293 5.34895C8.90163 6.53905 8.70208 7.76314 8.12526 8.83113C8.04892 8.97368 8.01757 9.13512 8.03515 9.29506C8.05274 9.45501 8.11847 9.60627 8.22406 9.72975C8.32964 9.85323 8.47034 9.94338 8.62837 9.98881C8.7864 10.0342 8.95467 10.0329 9.11193 9.98501C10.3883 9.59392 11.5114 8.8306 12.3303 7.79768C12.8225 8.50745 13.1444 9.31656 13.2718 10.1647C13.3993 11.0128 13.3291 11.8781 13.0664 12.6961C12.8038 13.514 12.3554 14.2635 11.7548 14.8887C11.1543 15.5139 10.4169 15.9987 9.59777 16.3069Z" fill={color} />
+      <path d="M4.55691 6.01804L4.55524 6.01885L4.55274 6.02048L4.55691 6.01804ZM12.852 5.86587C12.7942 5.81103 12.7298 5.76322 12.6603 5.72346C12.5621 5.66701 12.4531 5.63082 12.34 5.61713C12.2269 5.60345 12.1121 5.61256 12.0028 5.64391C11.8934 5.67525 11.7918 5.72817 11.7042 5.79938C11.6167 5.87058 11.545 5.95858 11.4936 6.05791C11.2063 6.61017 10.8104 7.10179 10.3286 7.50474C10.4024 7.09911 10.4397 6.68797 10.4403 6.27599C10.4422 5.02288 10.1039 3.79167 9.45975 2.70784C8.81563 1.62401 7.88875 0.726311 6.77359 0.106231C6.65072 0.0380629 6.51212 0.00152321 6.37082 4.66032e-05C6.22952 -0.00143001 6.09015 0.032205 5.96582 0.0977897C5.84149 0.163374 5.73629 0.258755 5.66009 0.374964C5.58389 0.491173 5.53921 0.624394 5.53025 0.762104C5.48345 1.53358 5.27682 2.28776 4.92288 2.979C4.56894 3.67023 4.07503 4.28415 3.47107 4.7836L3.2794 4.93577C2.64729 5.35083 2.08788 5.86273 1.62273 6.45176C0.899619 7.34127 0.398712 8.38307 0.159733 9.49453C-0.079246 10.606 -0.0497219 11.7565 0.245964 12.8549C0.541649 13.9533 1.09536 14.9693 1.86318 15.8223C2.63101 16.6753 3.59182 17.3419 4.66941 17.7692C4.79592 17.8195 4.93316 17.8387 5.06903 17.825C5.20491 17.8113 5.35526 17.7652 5.44861 17.6908C5.56196 17.6164 5.65483 17.5159 5.71905 17.3981C5.78328 17.2804 5.81688 17.1491 5.81691 17.0157C5.81689 16.9295 5.80283 16.8438 5.77525 16.7618C5.58924 16.0774 5.53555 15.3652 5.61691 14.6616C6.40544 16.1139 7.6714 17.265 9.2111 17.9295C9.39899 18.0113 9.61122 18.0223 9.80693 17.9605C11.0232 17.5771 12.1188 16.8964 12.9898 15.9831C13.8608 15.0698 14.4781 13.9542 14.7833 12.7423C15.0884 11.5304 15.0711 10.2625 14.7331 9.05892C14.395 7.85538 13.7475 6.75622 12.852 5.86587ZM9.59777 16.3069C8.87121 15.9477 8.23028 15.443 7.7167 14.8259C7.20312 14.2087 6.82839 13.4928 6.61692 12.7249C6.55236 12.4662 6.50228 12.2044 6.46692 11.9404C6.4432 11.7723 6.36627 11.6157 6.24689 11.4924C6.1275 11.3691 5.97163 11.2853 5.80108 11.2528C5.74863 11.243 5.69533 11.2381 5.64191 11.2382C5.49549 11.238 5.35162 11.2756 5.22478 11.347C5.09795 11.4184 4.99262 11.5212 4.91941 11.645C4.22815 12.8097 3.88059 14.1385 3.91524 15.4843C3.30703 15.0226 2.79871 14.4477 2.41974 13.7928C2.04077 13.1379 1.7987 12.4161 1.70754 11.6692C1.61638 10.9222 1.67796 10.1651 1.8887 9.44155C2.09944 8.71803 2.45516 8.04256 2.93523 7.45428C3.30025 6.99239 3.7399 6.59167 4.23691 6.26785C4.25844 6.25389 4.2793 6.23896 4.29941 6.2231C4.29941 6.2231 4.54607 6.02373 4.55441 6.01966C5.74199 5.03907 6.58678 3.72119 6.97109 2.24962C7.87895 3.06935 8.48423 4.15886 8.69293 5.34895C8.90163 6.53905 8.70208 7.76314 8.12526 8.83113C8.04892 8.97368 8.01757 9.13512 8.03515 9.29506C8.05274 9.45501 8.11847 9.60627 8.22406 9.72975C8.32964 9.85323 8.47034 9.94338 8.62837 9.98881C8.7864 10.0342 8.95467 10.0329 9.11193 9.98501C10.3883 9.59392 11.5114 8.8306 12.3303 7.79768C12.8225 8.50745 13.1444 9.31656 13.2718 10.1647C13.3993 11.0128 13.3291 11.8781 13.0664 12.6961C12.8038 13.514 12.3554 14.2635 11.7548 14.8887C11.1543 15.5139 10.4169 15.9987 9.59777 16.3069Z" fill={color} />
     </svg>
   )
 }
@@ -74,6 +74,215 @@ function StockBadge({ stock, isRupture }: { stock: number; isRupture: boolean })
   )
   return (
     <div className="flex items-center gap-1.5"><FlameIconColored color="#E8642A" /><span className="text-sm font-semibold text-[#E8642A]">En stock</span></div>
+  )
+}
+
+function RelatedProductCard({ product }: { product: Product }) {
+  const primaryImage = product.images.find((i) => i.isPrimary) ?? product.images[0]
+  const imageUrl = primaryImage?.url ? `${IMG_BASE}${primaryImage.url}` : null
+  const firstVariant = product.variants.find((v) => v.isActive && v.stock > 0) ?? product.variants[0]
+  const basePrice = firstVariant?.priceParticulier ?? 0
+  const discountRaw = firstVariant?.discountParticulier ?? null
+  const displayPrice = discountRaw != null ? Math.round(basePrice * (1 - discountRaw / 100)) : Math.round(basePrice)
+  const hasDiscount = discountRaw != null
+  const discountPct = hasDiscount ? Math.round(discountRaw!) : null
+  const isRupture = product.status === "OUT_OF_STOCK" || product.variants.filter((v) => v.isActive).every((v) => v.stock === 0)
+
+  return (
+    <Link href={`/boutique/${product.slug}`} className="block group flex-shrink-0">
+      <div className="relative rounded-2xl overflow-hidden aspect-square" style={{ backgroundColor: isRupture ? "#f3f3f3" : "#F8F8F8" }}>
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={product.title}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            style={{ filter: isRupture ? "grayscale(0.1) opacity(0.5)" : "none" }}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" strokeWidth="1.2">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21,15 16,10 5,21" />
+            </svg>
+          </div>
+        )}
+
+        {hasDiscount && discountPct && !isRupture && (
+          <div className="absolute top-2 left-2 w-10 h-9 flex items-center justify-center bg-[#E8642A] text-white text-[10px] font-bold rounded-xl z-10">
+            -{discountPct}%
+          </div>
+        )}
+
+        {isRupture && (
+          <div className="absolute bottom-2 left-2 right-2 flex justify-center">
+            <span className="text-[9px] font-bold uppercase tracking-widest text-white bg-black/50 px-2.5 py-1 rounded-lg">
+              Rupture de stock
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="pt-2.5">
+        <p className={`text-xs sm:text-sm font-bold truncate leading-tight ${isRupture ? "text-gray-400" : "text-black"}`}>
+          {product.title}
+        </p>
+        <div className="mt-1 flex items-baseline gap-1.5">
+          <span className={`text-sm font-bold ${isRupture ? "text-gray-400" : "text-black"}`}>
+            {isRupture ? Math.round(basePrice) : displayPrice} MAD
+          </span>
+          {hasDiscount && !isRupture && (
+            <span className="text-[10px] text-gray-400 line-through">
+              {Math.round(basePrice)} MAD
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+function CircleArrow({ dir, disabled, onClick }: { dir: "left" | "right"; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${disabled ? "bg-gray-200 text-gray-400 cursor-not-allowed" : "bg-[#295DA9] text-white hover:bg-[#1a4d99]"}`}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        {dir === "left" ? <polyline points="15,18 9,12 15,6" /> : <polyline points="9,6 15,12 9,18" />}
+      </svg>
+    </button>
+  )
+}
+
+function RelatedCarousel({ product }: { product: Product }) {
+  const [related, setRelated] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [atStart, setAtStart] = useState(true)
+  const [atEnd, setAtEnd] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 1024)
+    check()
+    window.addEventListener("resize", check)
+    return () => window.removeEventListener("resize", check)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    getRelatedProducts(product.categoryId, product.slug).then((data) => {
+      if (!cancelled) {
+        setRelated(data)
+        setLoading(false)
+      }
+    })
+    return () => { cancelled = true }
+  }, [product.categoryId, product.slug])
+
+  const cardWidth = isMobile
+    ? `calc((100vw - 5vw) / 2.1)`
+    : `calc((100vw * 0.9 - 0.25 * (100vw * 0.9 / 4.25)) / 4)`
+
+  const gap = isMobile ? "3vw" : "1.5vw"
+
+  const scroll = (dir: "left" | "right") => {
+    if (!scrollRef.current) return
+    const card = scrollRef.current.querySelector(".related-card") as HTMLElement
+    if (!card) return
+    const cardW = card.getBoundingClientRect().width
+    const gapPx = isMobile ? window.innerWidth * 0.03 : window.innerWidth * 0.015
+    scrollRef.current.scrollBy({
+      left: dir === "left" ? -(cardW + gapPx) * 2 : (cardW + gapPx) * 2,
+      behavior: "smooth",
+    })
+  }
+
+  const onScroll = () => {
+    if (!scrollRef.current) return
+    const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current
+    setAtStart(scrollLeft <= 4)
+    setAtEnd(scrollLeft + clientWidth >= scrollWidth - 4)
+  }
+
+  if (!loading && related.length === 0) return null
+
+  return (
+    <section className="w-full py-14 lg:py-20 overflow-hidden" style={{ backgroundColor: "#F8F8F8" }}>
+      <div className="w-[90%] mx-auto mb-6 lg:mb-8">
+        <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-1">
+            <p className="text-xs font-bold text-[#295DA9] uppercase tracking-widest">Vous aimerez aussi</p>
+            <h2 className="text-2xl lg:text-3xl font-black text-gray-900">{product.category.name}</h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <CircleArrow dir="left" disabled={atStart || loading} onClick={() => scroll("left")} />
+            <CircleArrow dir="right" disabled={atEnd || loading} onClick={() => scroll("right")} />
+          </div>
+        </div>
+      </div>
+
+      {loading ? (
+        <div
+          className="flex overflow-x-hidden"
+          style={{ scrollbarWidth: "none" }}
+        >
+          {[...Array(5)].map((_, i) => {
+            const isFirst = i === 0
+            const isLast = i === 4
+            return (
+              <div
+                key={i}
+                className="flex-shrink-0"
+                style={{
+                  width: cardWidth,
+                  marginLeft: isFirst ? "5vw" : gap,
+                  marginRight: isLast ? "5vw" : "0",
+                }}
+              >
+                <div className="rounded-2xl aspect-square bg-gray-200 animate-pulse" />
+                <div className="pt-2.5 space-y-1.5">
+                  <div className="h-3.5 w-3/4 bg-gray-200 rounded animate-pulse" />
+                  <div className="h-3 w-1/2 bg-gray-200 rounded animate-pulse" />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <div
+          ref={scrollRef}
+          onScroll={onScroll}
+          className="flex overflow-x-auto"
+          style={{
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+            WebkitOverflowScrolling: "touch" as React.CSSProperties["WebkitOverflowScrolling"],
+          }}
+        >
+          {related.map((p, i) => {
+            const isFirst = i === 0
+            const isLast = i === related.length - 1
+            return (
+              <div
+                key={p.id}
+                className="related-card flex-shrink-0"
+                style={{
+                  width: cardWidth,
+                  marginLeft: isFirst ? "5vw" : gap,
+                  marginRight: isLast ? "5vw" : "0",
+                }}
+              >
+                <RelatedProductCard product={p} />
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -99,7 +308,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
   const wished = isWished(product.id)
   const [added, setAdded] = useState(false)
   const [activeTab, setActiveTab] = useState<"description" | "caracteristiques" | "fiche" | "avis">("description")
-  // const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
 
   const isRupture = selectedVariant.stock === 0
   const basePrice = selectedVariant.priceParticulier
@@ -107,7 +315,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
   const particulierPrice = discountPercentRaw != null ? basePrice * (1 - discountPercentRaw / 100) : basePrice
 
   const stockBelowMoqPro = isPro && selectedVariant.stock > 0 && selectedVariant.stock < selectedVariant.moqPro
-
 
   const activeTier = useMemo(() => getActiveTier(selectedVariant.pricingTiers, qty), [selectedVariant.pricingTiers, qty])
   const sortedTiers = useMemo(() => [...selectedVariant.pricingTiers].sort((a, b) => a.minQty - b.minQty), [selectedVariant.pricingTiers])
@@ -168,163 +375,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
   ] as const
 
   const characteristics = product.characteristics ? Object.entries(product.characteristics) : []
-  const waLink = `https://wa.me/212600000000?text=Bonjour, je souhaite commander : ${encodeURIComponent(product.title)} (${qty} unité${qty > 1 ? "s" : ""})`
-
-  // const RightPanel = ({ mobile = false }: { mobile?: boolean }) => (
-  //   <div className={`flex flex-col gap-5 ${mobile ? "" : "w-full lg:w-[100%] lg:sticky lg:top-24"}`}>
-  //     {!mobile && (
-  //       <>
-  //         <div className="flex items-center justify-between">
-  //           <StarRating rating={4} count={0} />
-  //           <StockBadge stock={selectedVariant.stock} isRupture={isRupture} />
-  //         </div>
-  //         <h1 className="text-3xl sm:text-4xl font-bold text-black tracking-tight leading-tight overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
-  //           {product.title}
-  //         </h1>
-  //       </>
-  //     )}
-
-  //     <div className="flex items-end gap-3">
-  //       <span className={`text-4xl font-bold leading-none ${isRupture ? "text-gray-400" : "text-black"}`}>
-  //         {Math.round(displayPrice)} MAD
-  //       </span>
-  //       {hasDiscount && !isRupture && (
-  //         <>
-  //           <span className="text-xl text-gray-400 line-through leading-none mb-0.5">
-  //             {isPro ? Math.round(activePricePro) : Math.round(basePrice)} MAD
-  //           </span>
-  //           <span className="text-sm font-bold text-white bg-[#E8642A] px-2.5 py-1 rounded-full mb-0.5">
-  //             -{isPro ? activeDiscountPro : Math.round(discountPercentRaw!)}%
-  //           </span>
-  //         </>
-  //       )}
-  //     </div>
-
-  //     <div className="flex items-center gap-2">
-  //       <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{isPro ? "MOQ Pro" : "MOQ"}</span>
-  //       <span className="text-sm font-semibold text-[#295DA9]">{moq} unité{moq > 1 ? "s" : ""}</span>
-  //     </div>
-
-  //     {activeVariants.length > 1 && (
-  //       <div className="space-y-2">
-  //         <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Variante</p>
-  //         <div className="flex flex-wrap gap-2">
-  //           {activeVariants.map((v) => (
-  //             <button key={v.id} onClick={() => handleVariantChange(v)} disabled={v.stock === 0}
-  //               className={`px-4 py-2 rounded-full text-sm font-semibold border-2 transition-all cursor-pointer ${selectedVariant.id === v.id ? "border-[#295DA9] bg-[#295DA9]/5 text-[#295DA9]" : v.stock === 0 ? "border-gray-100 bg-gray-50 text-gray-300 cursor-not-allowed" : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"}`}>
-  //               {v.label}
-  //             </button>
-  //           ))}
-  //         </div>
-  //       </div>
-  //     )}
-
-  //     {isPro && selectedVariant.pricingTiers.length > 0 && (
-  //       <div className="space-y-2">
-  //         <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Tarifs dégressifs</p>
-  //         <div className="rounded-xl border border-gray-100 overflow-hidden">
-  //           <div className="grid grid-cols-3 px-4 py-2.5 bg-gray-50 border-b border-gray-100">
-  //             <p className="text-[10px] font-bold text-gray-400 uppercase">Qté min</p>
-  //             <p className="text-[10px] font-bold text-gray-400 uppercase">Qté max</p>
-  //             <p className="text-[10px] font-bold text-gray-400 uppercase">Prix pro</p>
-  //           </div>
-  //           {selectedVariant.pricingTiers.map((tier, i) => {
-  //             const isActive = activeTier?.minQty === tier.minQty
-  //             const tierDiscountPct = (tier.discountPro != null && tier.discountPro > 0) ? tier.discountPro : null
-  //             const tierDisplayPrice = tierDiscountPct != null
-  //               ? Math.round(tier.pricePro * (1 - tierDiscountPct / 100))
-  //               : Math.round(tier.pricePro)
-  //             return (
-  //               <button key={i} onClick={() => setQty(tier.minQty)}
-  //                 className={`w-full grid grid-cols-4 px-4 py-2.5 border-t border-gray-50 transition-colors cursor-pointer text-left ${isActive ? "bg-[#295DA9]/5" : "bg-white hover:bg-gray-50"}`}>
-  //                 <p className={`text-xs font-semibold ${isActive ? "text-[#295DA9]" : "text-gray-700"}`}>{tier.minQty}</p>
-  //                 <p className={`text-xs font-semibold ${isActive ? "text-[#295DA9]" : "text-gray-700"}`}>{tier.maxQty ?? "∞"}</p>
-  //                 <p className={`text-xs font-bold ${isActive ? "text-[#295DA9]" : "text-gray-700"}`}>{tierDisplayPrice} MAD</p>
-  //                 <p className={`text-xs font-semibold ${isActive ? "text-[#295DA9]" : "text-gray-400"}`}>
-  //                   {tierDiscountPct != null ? `-${tierDiscountPct}%` : "—"}
-  //                 </p>
-  //               </button>
-  //             )
-  //           })}
-  //         </div>
-  //       </div>
-  //     )}
-
-  //     <div className="flex items-center gap-3">
-  //       <div className="flex items-center gap-2" style={{ width: "20%" }}>
-  //         <button onClick={() => setQty(q => Math.max(moq, q - 1))} disabled={isRupture || qty <= moq}
-  //           className="w-8 h-8 rounded-full flex items-center justify-center text-base font-bold text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer flex-shrink-0"
-  //           style={{ backgroundColor: "#295DA9" }}>−</button>
-  //         <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
-  //           style={{ backgroundColor: "rgba(41,93,169,0.12)", color: "#295DA9" }}>{qty}</span>
-  //         <button onClick={() => setQty(q => q + 1)} disabled={isRupture || qty >= selectedVariant.stock}
-  //           className="w-8 h-8 rounded-full flex items-center justify-center text-base font-bold text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer flex-shrink-0"
-  //           style={{ backgroundColor: "#295DA9" }}>+</button>
-  //       </div>
-
-  //       <motion.button
-  //         disabled={isRupture}
-  //         onClick={handleAddToCart}
-  //         whileTap={!isRupture ? { scale: 0.96 } : {}}
-  //         animate={{ backgroundColor: isRupture ? "#9ca3af" : added ? "#16a34a" : "#295DA9" }}
-  //         transition={{ duration: 0.25 }}
-  //         className="h-12 flex items-center justify-center rounded-full text-sm font-bold text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed overflow-hidden"
-  //         style={{ width: "70%" }}
-  //       >
-  //         <AnimatePresence mode="wait">
-  //           <motion.span key={added ? "added" : "idle"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }} className="flex items-center gap-2">
-  //             {isRupture ? "Indisponible" : added ? (
-  //               <><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"><polyline points="20,6 9,17 4,12" /></svg>Ajouté au panier</>
-  //             ) : `Ajouter (${qtyLabel})`}
-  //           </motion.span>
-  //         </AnimatePresence>
-  //       </motion.button>
-
-  //       <button onClick={() => setWished(w => !w)}
-  //         className="h-12 w-12 flex items-center justify-center rounded-full border-2 transition-all cursor-pointer flex-shrink-0"
-  //         style={{ borderColor: wished ? "#E8642A" : "#e5e7eb" }}>
-  //         <HeartIcon filled={wished} />
-  //       </button>
-  //     </div>
-
-  //     <div className="flex gap-3">
-  //       {isPro ? (
-  //         <>
-  //           <button disabled={isRupture}
-  //             className="h-12 flex items-center justify-center rounded-full border-2 border-[#295DA9] text-[#295DA9] text-sm font-bold transition-all cursor-pointer disabled:opacity-40 hover:bg-[#295DA9]/5"
-  //             style={{ width: "40%" }}>Ajouter au devis</button>
-  //           <a href={isRupture ? undefined : waLink} target={isRupture ? undefined : "_blank"} rel="noopener noreferrer"
-  //             className={`h-12 flex items-center justify-center gap-2 rounded-full text-white text-sm font-bold transition-all ${isRupture ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:opacity-90"}`}
-  //             style={{ width: "60%", backgroundColor: isRupture ? "#60b67fff" : "#25D366" }}>
-  //             <WhatsAppIcon />Commander sur WhatsApp
-  //           </a>
-  //         </>
-  //       ) : (
-  //         <a href={isRupture ? undefined : waLink} target={isRupture ? undefined : "_blank"} rel="noopener noreferrer"
-  //           className={`w-full h-12 flex items-center justify-center gap-2 rounded-full text-white text-sm font-bold transition-all ${isRupture ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:opacity-90"}`}
-  //           style={{ backgroundColor: isRupture ? "#60b67fff" : "#25D366" }}>
-  //           <WhatsAppIcon />Commander sur WhatsApp
-  //         </a>
-  //       )}
-  //     </div>
-
-  //     <div className="flex items-center gap-4 pt-1 flex-wrap">
-  //       <div className="flex items-center gap-1.5">
-  //         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#295DA9" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-  //         <span className="text-xs text-gray-500 font-medium">Livraison rapide</span>
-  //       </div>
-  //       <div className="flex items-center gap-1.5">
-  //         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#295DA9" strokeWidth="2" strokeLinecap="round"><rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" /></svg>
-  //         <span className="text-xs text-gray-500 font-medium">Paiement CMI / Livraison</span>
-  //       </div>
-  //       <div className="flex items-center gap-1.5">
-  //         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#295DA9" strokeWidth="2" strokeLinecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-  //         <span className="text-xs text-gray-500 font-medium">Produits certifiés</span>
-  //       </div>
-  //     </div>
-  //   </div>
-  // )
-
+  const waLink = `https://wa.me/212687953709?text=Bonjour, je souhaite commander : ${encodeURIComponent(product.title)} (${qty} unité${qty > 1 ? "s" : ""})`
 
   return (
     <div className="min-h-screen bg-white">
@@ -659,7 +710,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
       {/* ── MOBILE ── */}
       <div className="lg:hidden">
 
-        {/* Full bleed image */}
         <div className="relative w-full bg-white" style={{ aspectRatio: "1/1" }}>
           <AnimatePresence mode="wait">
             <motion.img key={selectedImage} src={`${IMG_BASE}${selectedImage}`} alt={product.title}
@@ -667,7 +717,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
               className="w-full h-full object-cover" />
           </AnimatePresence>
 
-          {/* Top row: back + wish — with margin top for status bar */}
           <div className="absolute top-16 left-0 right-0 flex items-center justify-between px-4">
             <Link href="/boutique"
               className="w-9 h-9 rounded-full flex items-center justify-center"
@@ -682,7 +731,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
             </button>
           </div>
 
-          {/* Discount badge */}
           {hasDiscount && !isRupture && (
             <div className="absolute top-16 left-1/2 -translate-x-1/2">
               <span className="text-xs font-bold text-white bg-[#E8642A] px-2.5 py-1 rounded-full">
@@ -691,7 +739,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
             </div>
           )}
 
-          {/* Thumbnails — vertical strip on right, bg-white for PNGs */}
           {product.images.length > 1 && (
             <div className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2">
               {product.images.map((img) => (
@@ -705,10 +752,8 @@ export default function ProductPageClient({ product }: { product: Product }) {
           )}
         </div>
 
-        {/* Content — no border radius, flush under image */}
         <div className="bg-white px-4 pt-5 pb-50">
 
-          {/* Title + price */}
           <h1 className="text-xl font-bold text-black tracking-tight leading-snug mb-1">{product.title}</h1>
           <div className="flex items-baseline gap-2 mb-4">
             <span className={`text-2xl font-black ${isRupture ? "text-gray-400" : "text-black"}`}>
@@ -721,20 +766,16 @@ export default function ProductPageClient({ product }: { product: Product }) {
             )}
           </div>
 
-          {/* Stars + stock */}
           <div className="flex items-center justify-between mb-4">
             <StarRating rating={Math.round(avgRating)} count={reviews.length} />
             <StockBadge stock={selectedVariant.stock} isRupture={isRupture} />
           </div>
 
-          {/* MOQ */}
           <div className="flex items-center gap-2 mb-4">
             <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{effectivelyPro ? "MOQ Pro" : "MOQ"}</span>
             <span className="text-sm font-semibold text-[#295DA9]">{moq} unité{moq > 1 ? "s" : ""}</span>
           </div>
 
-
-          {/* Variants */}
           {activeVariants.length > 1 && (
             <div className="mb-4 space-y-2">
               <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Variante</p>
@@ -749,7 +790,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
             </div>
           )}
 
-          {/* Pro tiers */}
           {effectivelyPro && selectedVariant.pricingTiers.length > 0 && (
             <div className="mb-4 space-y-2">
               <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Tarifs dégressifs</p>
@@ -783,7 +823,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
             </div>
           )}
 
-          {/* Tabs — 3 main tabs in a row, Avis alone below */}
           <div className="mt-5">
             <div className="flex border-b border-gray-100" style={{ scrollbarWidth: "none" }}>
               {(["description", "caracteristiques", "fiche"] as const).map((id) => {
@@ -841,8 +880,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
               )}
             </AnimatePresence>
 
-            {/* Avis — separate row below */}
-            {/* Avis — separate row below */}
             <div className="border-t border-gray-100 mt-4">
               <button onClick={() => setActiveTab("avis")}
                 className={`w-full py-2.5 text-[11px] font-semibold transition-all cursor-pointer border-b-2 text-left px-1 ${activeTab === "avis" ? "border-[#295DA9] text-[#295DA9]" : "border-transparent text-gray-400"}`}>
@@ -927,7 +964,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
             </div>
           </div>
 
-          {/* Trust */}
           <div className="flex items-center gap-4 mt-6 flex-wrap">
             <div className="flex items-center gap-1.5">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#295DA9" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
@@ -944,9 +980,7 @@ export default function ProductPageClient({ product }: { product: Product }) {
           </div>
         </div>
 
-        {/* Fixed bottom bar */}
         <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 px-4 pt-3 pb-20">
-          {/* Qty + add row */}
           <div className="flex items-center gap-3 mb-2.5">
             <div className="flex items-center gap-2 flex-shrink-0">
               <button onClick={() => setQty(q => Math.max(moq, q - 1))} disabled={isRupture || qty <= moq}
@@ -977,7 +1011,6 @@ export default function ProductPageClient({ product }: { product: Product }) {
             </motion.button>
           </div>
 
-          {/* WhatsApp / Devis row */}
           <div className="flex gap-2">
             {isPro ? (
               <>
@@ -1004,6 +1037,9 @@ export default function ProductPageClient({ product }: { product: Product }) {
           </div>
         </div>
       </div>
+
+      {/* ── RELATED PRODUCTS CAROUSEL ── */}
+      <RelatedCarousel product={product} />
     </div>
   )
 }

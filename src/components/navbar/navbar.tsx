@@ -11,15 +11,9 @@ import { NavCategory, NavUser, logoutAction } from "./navbar.actions"
 import { useAuth } from "@/context/AuthContext"
 import { useCart } from "@/context/CartContext"
 
-const IMG_BASE = process.env.NEXT_PUBLIC_IMG_BASE ?? "http://localhost:5000"
+const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 
-const menuLinks = [
-  { label: "Accueil", href: "/" },
-  { label: "Boutique", href: "/boutique" },
-  { label: "Catégories", href: null },
-  { label: "Promotions", href: "/promotions" },
-  { label: "Ventes flash", href: "/ventes-flash" },
-]
+
 
 type SearchProduct = {
   id: number
@@ -38,8 +32,9 @@ type SearchProduct = {
 type Props = {
   user: NavUser | null
   categories: NavCategory[]
+  showPromo: boolean
+  showFlash: boolean
 }
-
 const Logo = ({ width = 100, height = 10 }: { width?: number; height?: number }) => (
   <svg width={width} height={height} viewBox="0 0 182 18" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M62.0277 17.0165V0.437988H62.3917C63.6047 0.437988 64.7774 0.437988 65.9904 0.437988C66.2735 0.437988 66.3948 0.518854 66.5161 0.761467C68.2548 4.11761 70.034 7.51419 71.8131 10.8703C71.8536 10.9512 71.9344 11.0725 72.0153 11.1938C72.0962 11.0725 72.1366 10.9916 72.1771 10.8703C73.9562 7.51419 75.7354 4.11761 77.4741 0.761467C77.5954 0.518854 77.7167 0.437988 77.9998 0.437988C79.2128 0.437988 80.3855 0.437988 81.5985 0.437988H81.9624V17.0165H78.0402V7.95899C78.0402 7.95899 77.9998 7.95899 77.9593 7.95899C77.9189 8.03986 77.838 8.16116 77.7976 8.24203C76.5441 10.466 75.331 12.6899 74.0775 14.9543C73.9562 15.1969 73.7945 15.2778 73.5114 15.2778C72.5005 15.2778 71.4896 15.2778 70.4383 15.2778C70.1553 15.2778 70.034 15.1969 69.8722 14.9543C68.6592 12.7304 67.4057 10.5064 66.1522 8.24203C66.1117 8.16116 66.0309 8.0803 65.95 7.95899V17.0165H61.9873H62.0277Z" fill="white" />
@@ -69,8 +64,16 @@ function DevisIcon() {
   )
 }
 
-export default function Navbar({ user, categories }: Props) {
+export default function Navbar({ user, categories, showPromo, showFlash }: Props) {
   const pathname = usePathname()
+  const menuLinks = [
+    { label: "Accueil", href: "/" },
+    { label: "Boutique", href: "/boutique" },
+    { label: "Catégories", href: null },
+    ...(showPromo ? [{ label: "Promotions", href: "/promotions" }] : []),
+    ...(showFlash ? [{ label: "Ventes flash", href: "/ventes-flash" }] : []),
+    { label: "Blog", href: "/blog" },
+  ]
   const router = useRouter()
   const { isPro } = useAuth()
   const { count } = useCart()
@@ -369,7 +372,7 @@ export default function Navbar({ user, categories }: Props) {
               onMouseEnter={handleCategoriesEnter}
               onMouseLeave={handleCategoriesLeave}
               className="w-full backdrop-blur-md"
-              style={{ backgroundColor: "rgba(16, 61, 103, 0.77)" }}
+              style={{ backgroundColor: "#103D67cb" }}
             >
               <div className="w-[90%] mx-auto py-6">
                 <div className="flex flex-row flex-wrap gap-x-8 gap-y-6">
