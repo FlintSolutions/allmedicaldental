@@ -86,7 +86,7 @@ export default function BlogClient({ initialData, imgBase }: Props) {
 
     const load = async (s: string, p: number) => {
         setLoading(true)
-        const result = await getBlogPosts({ search: s || undefined, page: p, limit: 9 })
+        const result = await getBlogPosts({ search: s || undefined, page: p, limit: 20 })
         setData(result)
         setLoading(false)
     }
@@ -152,10 +152,10 @@ export default function BlogClient({ initialData, imgBase }: Props) {
                             <div className="w-[90%] mx-auto pt-8">
                                 <div className="flex flex-col lg:flex-row gap-0 pb-10 border-b border-gray-200">
 
-                                    <div className="w-full lg:w-[80%] lg:pr-8">
+                                    <div className="w-full lg:w-[75%] lg:pr-8">
                                         <Link href={`/blog/${une.slug}`} className="group block">
                                             {une.cover && (
-                                                <div className="aspect-[16/10] overflow-hidden mb-5 bg-gray-50">
+                                                <div className="aspect-[16/9] lg:aspect-[16/10] overflow-hidden mb-5 bg-gray-50">
                                                     <img
                                                         src={`${imgBase}${une.cover}`}
                                                         alt={une.title}
@@ -187,7 +187,7 @@ export default function BlogClient({ initialData, imgBase }: Props) {
                                     </div>
 
                                     {side.length > 0 && (
-                                        <div className="w-full lg:w-[20%] flex flex-col gap-6 lg:border-l lg:border-gray-200 lg:pl-8 mt-8 lg:mt-0">
+                                        <div className="w-full lg:w-[25%] flex flex-col gap-6 lg:border-l lg:border-gray-200 lg:pl-8 mt-8 lg:mt-0">
                                             {side.map((post) => (
                                                 <Link key={post.id} href={`/blog/${post.slug}`} className="group flex flex-col">
                                                     {post.cover ? (
@@ -235,7 +235,7 @@ export default function BlogClient({ initialData, imgBase }: Props) {
                                         Plus d&apos;articles
                                     </p>
                                 )}
-                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+                                <div className="grid grid-cols-1 lg:grid-cols-4 gap-x-6 gap-y-10">
                                     {grid.map((post, i) => (
                                         <motion.div
                                             key={post.id}
@@ -244,12 +244,12 @@ export default function BlogClient({ initialData, imgBase }: Props) {
                                             transition={{ duration: 0.3, delay: i * 0.04 }}
                                         >
                                             <Link href={`/blog/${post.slug}`} className="group block">
-                                                <div className="aspect-[4/3] overflow-hidden mb-4 bg-gray-50">
+                                                <div className="aspect-[16/9] overflow-hidden mb-4 bg-gray-50">
                                                     {post.cover ? (
                                                         <img
                                                             src={`${imgBase}${post.cover}`}
                                                             alt={post.title}
-                                                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                                                            className="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-500"
                                                         />
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center">

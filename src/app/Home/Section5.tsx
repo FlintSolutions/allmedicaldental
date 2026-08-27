@@ -56,8 +56,8 @@ function CircleArrow({ dir, disabled, onClick }: { dir: "left" | "right"; disabl
 }
 
 const POSITIONS: { top: string; right: string }[] = [
-  { top: "55%", right: "4%" },
-  { top: "37%", right: "7%" },
+  { top: "59%", right: "4%" },
+  { top: "39%", right: "7%" },
   { top: "19%", right: "10%" },
 ]
 

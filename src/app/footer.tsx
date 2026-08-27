@@ -153,7 +153,6 @@ export default async function Footer() {
                         </FooterCol>
 
                         <FooterCol title="Aide">
-                            <FooterLink href="/livraison">Livraison</FooterLink>
                             {legalPages.map(page => (
                                 <FooterLink key={page.id} href={`/legals/${page.slug}`}>{page.title}</FooterLink>
                             ))}

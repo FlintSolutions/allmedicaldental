@@ -184,10 +184,10 @@ export default function Section3({ data }: Props) {
                 className="col-span-3 rounded-2xl overflow-hidden flex flex-row"
                 style={{ backgroundColor: "#F8F8F8", height: rowHeight }}
               >
-                <div className="flex flex-col justify-center gap-5 p-8" style={{ width: "60%" }}>
-                  <h3 className="text-5xl max-w-[80%] font-black text-gray-900 leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
+                <div className="flex flex-col justify-center gap-5 p-8" style={{ width: "50%" }}>
+                  <h3 className="text-5xl max-w-[100%] font-black text-gray-900 leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
                   {data.description && (
-                    <p className="text-xl max-w-[90%] text-gray-500 leading-relaxed">{data.description}</p>
+                    <p className="text-xl max-w-[80%] text-gray-500 leading-relaxed">{data.description}</p>
                   )}
                   {data.buttonHref && (
                     <Link href={data.buttonHref} className="self-start flex items-center gap-2 px-5 py-3 rounded-full bg-[#2579C8] text-white text-sm font-bold hover:bg-[#1a6ab8] transition-colors">
@@ -196,9 +196,9 @@ export default function Section3({ data }: Props) {
                     </Link>
                   )}
                 </div>
-                <div className="flex-1 overflow-hidden">
+                <div className="flex-1 overflow-hidden flex items-center justify-center">
                   {data.image
-                    ? <img src={`${IMG_BASE}${data.image}`} alt="" className="h-full w-auto object-cover" style={{ maxWidth: "none" }} />
+                    ? <img src={`${IMG_BASE}${data.image}`} alt="" className="h-full w-full object-contain" />
                     : <div className="w-full h-full" style={{ backgroundColor: "#F8F8F8" }} />}
                 </div>
               </div>
@@ -231,10 +231,10 @@ export default function Section3({ data }: Props) {
             className="relative rounded-2xl overflow-hidden flex flex-row items-stretch"
             style={{ minHeight: 200, backgroundColor: "#F8F8F8" }}
           >
-            <div className="flex flex-col justify-center gap-3 p-5 z-10" style={{ width: "55%", maxWidth: "60%" }}>
-              <h3 className="text-xl font-black text-gray-900 leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
+            <div className="flex flex-col justify-center gap-3 p-5 z-10" style={{ width: "60%" }}>
+              <h3 className="text-md font-black text-gray-900 leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
               {data.description && (
-                <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">{data.description}</p>
+                <p className="text-xs text-gray-500 leading-relaxed line-clamp-3">{data.description}</p>
               )}
               {data.buttonHref && (
                 <Link href={data.buttonHref} className="self-start flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#2579C8] text-white text-xs font-bold">
@@ -245,7 +245,7 @@ export default function Section3({ data }: Props) {
             </div>
             {data.image && (
               <div className="overflow-hidden rounded-r-2xl" style={{ width: "45%" }}>
-                <img src={`${IMG_BASE}${data.image}`} alt="" className="w-full h-full object-cover" />
+                <img src={`${IMG_BASE}${data.image}`} alt="" className="w-full h-full object-contain" />
               </div>
             )}
           </div>

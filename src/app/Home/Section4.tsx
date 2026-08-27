@@ -107,7 +107,6 @@ export default function Section4({ data }: Props) {
                 width: isMobile ? `${mobileCardWidthVw}vw` : desktopCardWidth,
                 marginLeft: isFirst ? "5vw" : isMobile ? `${mobileGapVw}vw` : desktopGap,
                 marginRight: isLast ? "5vw" : "0",
-                marginRight: isLast ? "5vw" : "0",
               }}
             >
               <ProductCard2 product={product as any} accountType={accountType} />

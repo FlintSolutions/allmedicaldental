@@ -90,7 +90,7 @@ export default function Navbar({ user, categories, showPromo, showFlash }: Props
   const searchContainerRef = useRef<HTMLDivElement>(null)
   const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
-
+  const carouselRef = useRef<HTMLDivElement>(null)
   const isWhitePage = pathname !== "/" || scrolled || categoriesOpen
 
   useEffect(() => {
@@ -373,36 +373,47 @@ export default function Navbar({ user, categories, showPromo, showFlash }: Props
               className="w-full backdrop-blur-md"
               style={{ backgroundColor: "#103D67cb" }}
             >
-              <div className="w-[90%] mx-auto py-6">
-                <div className="flex flex-row flex-wrap gap-x-8 gap-y-6">
+              <div className="w-[90%] mx-auto py-6 relative flex items-center gap-3">
+                <button
+                  onClick={() => carouselRef.current?.scrollBy({ left: -340, behavior: "smooth" })}
+                  className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+                </button>
+
+                <div
+                  ref={carouselRef}
+                  className="flex gap-7 overflow-x-auto flex-1"
+                  style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+                >
                   {categories.map((cat) => (
-                    <div key={cat.id} className="flex flex-col gap-2 min-w-[100px]">
+                    <div key={cat.id} className="flex flex-col gap-2 flex-shrink-0" style={{ width: "108px" }}>
                       <Link
                         href={`/boutique?category=${cat.slug}`}
                         onClick={() => setCategoriesOpen(false)}
-                        className="flex flex-col  gap-2 group"
+                        className="flex flex-col gap-2 group"
                       >
-                        {cat.image && (
-                          <div className="w-30 h-30 rounded-2xl overflow-hidden bg-white/10 flex-shrink-0">
+                        <div className="rounded-2xl overflow-hidden bg-white/10 flex-shrink-0" style={{ width: "108px", height: "108px" }}>
+                          {cat.image && (
                             <img
                               src={`${IMG_BASE}${cat.image}`}
                               alt={cat.name}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                             />
-                          </div>
-                        )}
-                        <span className="text-md font-semibold text-white hover:text-white/70 transition-colors ">
+                          )}
+                        </div>
+                        <span className="text-sm font-semibold text-white group-hover:text-white/70 transition-colors leading-tight line-clamp-2">
                           {cat.name}
                         </span>
                       </Link>
                       {cat.children && cat.children.length > 0 && (
-                        <div className="flex flex-col gap-1 ">
-                          {cat.children.map((child) => (
+                        <div className="flex flex-col gap-1">
+                          {cat.children.slice(0, 3).map((child) => (
                             <Link
                               key={child.id}
                               href={`/boutique?category=${child.slug}`}
                               onClick={() => setCategoriesOpen(false)}
-                              className="text-xs text-white/55 hover:text-white/90 transition-colors "
+                              className="text-xs text-white/50 hover:text-white/90 transition-colors truncate"
                             >
                               {child.name}
                             </Link>
@@ -412,6 +423,13 @@ export default function Navbar({ user, categories, showPromo, showFlash }: Props
                     </div>
                   ))}
                 </div>
+
+                <button
+                  onClick={() => carouselRef.current?.scrollBy({ left: 340, behavior: "smooth" })}
+                  className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M9 18l6-6-6-6" /></svg>
+                </button>
               </div>
             </motion.div>
           )}

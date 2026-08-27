@@ -230,7 +230,7 @@ function RelatedCarousel({ product, accountType }: { product: Product; accountTy
 }
 
 export default function ProductPageClient({ product, whatsapp }: { product: Product; whatsapp: string }) {
-  const { user, isPro } = useAuth()
+  const { user, isPro, accountType } = useAuth()
   const { addItem } = useCart()
   const { isWished, toggle: toggleWishlist } = useWishlist()
   const activeVariants = product.variants.filter((v) => v.isActive)
@@ -966,7 +966,7 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
       </div>
 
       {/* ── RELATED PRODUCTS CAROUSEL ── */}
-      <RelatedCarousel product={product} />
+      <RelatedCarousel product={product} accountType={accountType} />
     </div>
   )
 }

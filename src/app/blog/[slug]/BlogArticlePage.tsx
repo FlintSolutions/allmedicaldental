@@ -225,11 +225,11 @@ export default function BlogArticlePage({ post, relatedPosts, imgBase }: Props) 
                                     className="col-span-12 sm:col-span-6 lg:col-span-4"
                                 >
                                     <Link href={`/blog/${p.slug}`} className="group block">
-                                        <div className="aspect-[4/3] overflow-hidden bg-gray-800 mb-4">
+                                        <div className="aspect-[16/9] overflow-hidden bg-gray-800 mb-4">
                                             {p.cover ? (
-                                                <img src={`${imgBase2}${p.cover}`} alt={p.title} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 opacity-80 group-hover:opacity-100" />
+                                                <img src={`${imgBase2}${p.cover}`} alt={p.title} className="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-500 opacity-80 group-hover:opacity-100" />
                                             ) : (
-                                                <div className="w-full h-full flex items-center justify-center">
+                                                <div className="w-full h-auto flex items-center justify-center">
                                                     <BookOpen size={20} className="text-gray-600" />
                                                 </div>
                                             )}
