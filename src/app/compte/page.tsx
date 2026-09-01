@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/exhaustive-deps */
 "use client"
-
 import { useActionState, useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useAuth } from "@/context/AuthContext"
@@ -14,7 +13,7 @@ import {
     ActionResult, getCities
 } from "./actions"
 
-const ic = "w-full px-4 py-3 rounded-xl border border-gray-200 bg-[#F8F8F8] text-sm text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#295DA9]/20 focus:border-[#295DA9] transition-all"
+const ic = "w-full px-4 py-3 rounded-xl border border-gray-200 bg-[#F8F8F8] text-sm text-black placeholder:text-gray-400 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
 const lc = "block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide"
 
 function CityDropdown({ value, onChange, cities }: { value: string; onChange: (v: string) => void; cities: string[] }) {
@@ -44,29 +43,40 @@ function CityDropdown({ value, onChange, cities }: { value: string; onChange: (v
     return (
         <div ref={ref} className="relative w-full">
             <button ref={btnRef} type="button" onClick={handleOpen}
-                className={`w-full px-4 py-3 rounded-xl border text-sm text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${open ? "border-[#295DA9] bg-white ring-2 ring-[#295DA9]/20" : "border-gray-200 bg-[#F8F8F8]"} ${!value ? "text-gray-400" : "text-black"}`}>
+                className={`w-full px-4 py-3 rounded-xl border text-sm text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${open ? "border-black bg-white ring-1 ring-black" : "border-gray-200 bg-[#F8F8F8]"} ${!value ? "text-gray-400" : "text-black"}`}>
                 <span className="truncate">{value || "Sélectionner une ville"}</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-gray-400 flex-shrink-0" style={{ transform: open ? "rotate(180deg)" : "rotate(0)", transition: "transform 0.15s" }}>
                     <path d="M6 9l6 6 6-6" />
                 </svg>
             </button>
             {open && (
-                <div className={`absolute left-0 right-0 z-[9999] bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden ${dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
+                <div className={`absolute left-0 right-0 z-[9999] bg-white border border-black rounded-xl shadow-xl overflow-hidden ${dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
                     <div className="p-2 border-b border-gray-100">
                         <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher..." autoFocus
-                            className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-[#F8F8F8] text-sm focus:outline-none" />
+                            className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-[#F8F8F8] text-sm focus:outline-none focus:border-black transition-all" />
                     </div>
                     <div className="max-h-48 overflow-y-auto py-1">
                         {filtered.length === 0 ? <p className="px-4 py-3 text-sm text-gray-400">Aucune ville</p> : filtered.map(c => (
                             <button key={c} type="button" onClick={() => { onChange(c); setOpen(false); setSearch("") }}
-                                className={`w-full flex items-center justify-between px-4 py-2.5 text-sm text-left cursor-pointer ${value === c ? "text-[#295DA9] font-semibold bg-blue-50" : "text-gray-700 hover:bg-gray-50"}`}>
+                                className={`w-full flex items-center justify-between px-4 py-2.5 text-sm text-left cursor-pointer ${value === c ? "text-[#295DA9] font-semibold bg-[#D3E5FE]/40" : "text-gray-700 hover:bg-gray-50"}`}>
                                 {c}
-                                {value === c && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-[#295DA9]"><path d="M20 6L9 17l-5-5" /></svg>}
+                                {value === c && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#295DA9" strokeWidth="2.5" strokeLinecap="round"><path d="M20 6L9 17l-5-5" /></svg>}
                             </button>
                         ))}
                     </div>
                 </div>
             )}
+        </div>
+    )
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <div className="space-y-5">
+            <div className="border-b border-black pb-3">
+                <h2 className="text-xl font-headline font-bold text-black">{title}</h2>
+            </div>
+            {children}
         </div>
     )
 }
@@ -87,7 +97,6 @@ export default function ProfilePage() {
     const [siegeCity, setSiegeCity] = useState("")
     const [siegePostalCode, setSiegePostalCode] = useState("")
     const [siegeSame, setSiegeSame] = useState(false)
-
     const [newPassword, setNewPassword] = useState("")
     const [confirmPassword, setConfirmPassword] = useState("")
     const passwordMismatch = confirmPassword.length > 0 && newPassword !== confirmPassword
@@ -185,51 +194,50 @@ export default function ProfilePage() {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
-                <div className="w-6 h-6 border-2 border-[#295DA9] border-t-transparent rounded-full animate-spin" />
+                <div className="w-6 h-6 border-2 border-black border-t-transparent rounded-full animate-spin" />
             </div>
         )
     }
 
     return (
-        <div className="w-full space-y-5">
+        <div className="w-full space-y-10">
 
-            <div className="bg-white rounded-2xl border border-gray-100 px-0 sm:px-6 py-5 flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-[#295DA9]/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xl font-bold text-[#295DA9] ">
+            <div className="flex items-center gap-4 py-5 border-b border-gray-100">
+                <div className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#D3E5FE" }}>
+                    <span className="text-xl font-bold" style={{ color: "#295DA9" }}>
                         {profile?.firstName?.[0]?.toUpperCase() ?? user?.email?.[0]?.toUpperCase() ?? "?"}
                     </span>
                 </div>
                 <div>
-                    <h1 className="text-lg font-bold text-black">
+                    <p className="text-lg font-bold text-black">
                         {profile ? `${profile.firstName} ${profile.lastName}` : user?.email}
-                    </h1>
+                    </p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <span className="text-xs text-gray-400">{user?.email}</span>
                         {profile?.accountType && (
-                            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-500">
+                            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full" style={{ backgroundColor: "#D3E5FE", color: "#295DA9" }}>
                                 {profile.accountType === "PROFESSIONNEL" ? "Professionnel" : "Particulier"}
                             </span>
                         )}
                         {profile?.accountType === "PROFESSIONNEL" && (
-                            <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${profile.proValidated ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}>
-                                {profile.proValidated ? "Validé ✓" : "En attente"}
+                            <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${profile.proValidated ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}>
+                                {profile.proValidated ? "Validé" : "En attente"}
                             </span>
                         )}
                     </div>
                 </div>
             </div>
 
-            <form action={profileAction} className="space-y-5">
-                <input type="hidden" name="accountType" value={profile?.accountType ?? "PARTICULIER"} />
-                <input type="hidden" name="deliveryCity" value={deliveryCity} />
-                <input type="hidden" name="deliveryPostalCode" value={deliveryPostalCode} />
-                <input type="hidden" name="siegeSameAsDelivery" value={String(siegeSame)} />
-                <input type="hidden" name="siegeCity" value={siegeCity} />
-                <input type="hidden" name="siegePostalCode" value={siegePostalCode} />
-                <input type="hidden" name="deliveryAddress" value={profile?.deliveryAddress ?? ""} />
+            <Section title="Informations personnelles">
+                <form action={profileAction} className="space-y-5">
+                    <input type="hidden" name="accountType" value={profile?.accountType ?? "PARTICULIER"} />
+                    <input type="hidden" name="deliveryCity" value={deliveryCity} />
+                    <input type="hidden" name="deliveryPostalCode" value={deliveryPostalCode} />
+                    <input type="hidden" name="siegeSameAsDelivery" value={String(siegeSame)} />
+                    <input type="hidden" name="siegeCity" value={siegeCity} />
+                    <input type="hidden" name="siegePostalCode" value={siegePostalCode} />
+                    <input type="hidden" name="deliveryAddress" value={profile?.deliveryAddress ?? ""} />
 
-                <div className="bg-white rounded-2xl  px-0 sm:px-6 py-5 space-y-4">
-                    <h2 className="text-base font-bold text-black">Informations personnelles</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label className={lc}>Prénom</label>
@@ -240,6 +248,7 @@ export default function ProfilePage() {
                             <input name="lastName" type="text" required defaultValue={profile?.lastName ?? ""} className={ic} placeholder="Dupont" autoComplete="family-name" />
                         </div>
                     </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label className={lc}>Téléphone</label>
@@ -252,7 +261,7 @@ export default function ProfilePage() {
                     </div>
 
                     {profile?.accountType === "PROFESSIONNEL" && (
-                        <div className="pt-3 border-t border-gray-100 space-y-3">
+                        <div className="pt-4 border-t border-gray-100 space-y-3">
                             <p className={lc}>Informations entreprise</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
@@ -268,10 +277,10 @@ export default function ProfilePage() {
                     )}
 
                     {profile?.accountType === "PROFESSIONNEL" && (
-                        <div className="pt-3 border-t border-gray-100 space-y-3">
+                        <div className="pt-4 border-t border-gray-100 space-y-3">
                             <p className={lc}>Adresse du siège social</p>
                             <button type="button" onClick={() => setSiegeSame(s => !s)} className="flex items-center gap-2 cursor-pointer">
-                                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${siegeSame ? "bg-[#295DA9] border-[#295DA9]" : "border-gray-300"}`}>
+                                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${siegeSame ? "bg-black border-black" : "border-gray-300"}`}>
                                     {siegeSame && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
                                 </div>
                                 <span className="text-xs text-gray-600">Identique à l&apos;adresse de livraison</span>
@@ -295,33 +304,31 @@ export default function ProfilePage() {
                             <AnimatePresence mode="wait">
                                 <motion.span key={profileResult?.success ? "ok" : profilePending ? "load" : "idle"}
                                     initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="block">
-                                    {profileResult?.success ? "Enregistré ✓" : profilePending ? "Sauvegarde..." : profileResult?.error ? profileResult.error : "Enregistrer"}
+                                    {profileResult?.success ? "Enregistré" : profilePending ? "Sauvegarde..." : profileResult?.error ? profileResult.error : "Enregistrer"}
                                 </motion.span>
                             </AnimatePresence>
                         </motion.button>
                     </div>
-                </div>
-            </form>
+                </form>
+            </Section>
 
-            <div className="bg-white rounded-2xl  px-0 sm:px-6 py-5 space-y-4">
-                <h2 className="text-base font-bold text-black">Mes adresses</h2>
-
-                {extraAddresses.length === 0 && !showAddAddress && (
-                    <div className="text-center py-10 border-2 border-dashed border-gray-100 rounded-xl">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2 text-gray-300">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" />
-                            <circle cx="12" cy="10" r="3" stroke="currentColor" />
-                        </svg>
-                        <p className="text-sm font-medium text-gray-400">Aucune adresse enregistrée</p>
-                    </div>
-                )}
-
+            <Section title="Mes adresses">
                 <div className="space-y-3">
+                    {extraAddresses.length === 0 && !showAddAddress && (
+                        <div className="flex flex-col items-center justify-center py-10 border border-dashed border-gray-200 rounded-xl gap-2">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-300">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" />
+                                <circle cx="12" cy="10" r="3" stroke="currentColor" />
+                            </svg>
+                            <p className="text-sm text-gray-400">Aucune adresse enregistrée</p>
+                        </div>
+                    )}
+
                     {extraAddresses.map(addr => (
                         <div key={addr.id}>
                             {editingId === addr.id ? (
-                                <div className="p-4 rounded-xl border-2 border-[#295DA9] bg-[#295DA9]/3 space-y-3">
-                                    <p className="text-xs font-bold text-[#295DA9] uppercase tracking-wider">Modifier l&apos;adresse</p>
+                                <div className="p-4 rounded-xl border border-black space-y-3">
+                                    <p className="text-xs font-bold text-black uppercase tracking-wider">Modifier l&apos;adresse</p>
                                     <input value={editLabel} onChange={e => setEditLabel(e.target.value)} className={ic} placeholder="Libellé" />
                                     <input value={editAddress} onChange={e => setEditAddress(e.target.value)} className={ic} placeholder="Adresse complète" />
                                     <div className="grid grid-cols-2 gap-2">
@@ -330,7 +337,7 @@ export default function ProfilePage() {
                                     </div>
                                     <div className="flex gap-2">
                                         <button type="button" onClick={handleEditSave} disabled={addressLoading}
-                                            className="px-5 py-2 rounded-full text-xs font-bold text-white bg-[#295DA9] cursor-pointer disabled:opacity-40">
+                                            className="px-5 py-2 rounded-full text-xs font-bold text-white bg-black cursor-pointer disabled:opacity-40">
                                             {addressLoading ? "..." : "Enregistrer"}
                                         </button>
                                         <button type="button" onClick={() => setEditingId(null)}
@@ -340,31 +347,37 @@ export default function ProfilePage() {
                                     </div>
                                 </div>
                             ) : (
-                                <div className={`flex items-start gap-4 p-4 rounded-xl border transition-all ${addr.isDefault ? "border-[#295DA9]/30 bg-[#295DA9]/3" : "border-gray-100 hover:border-gray-200"}`}>
-                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${addr.isDefault ? "bg-[#295DA9]" : "bg-gray-100"}`}>
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke={addr.isDefault ? "white" : "#9ca3af"} />
-                                            <circle cx="12" cy="10" r="3" stroke={addr.isDefault ? "white" : "#9ca3af"} />
-                                        </svg>
-                                    </div>
+                                <div className={`flex items-start gap-4 p-4 rounded-xl border transition-all ${addr.isDefault ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-300"}`}>
+
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                                             <p className="text-sm font-bold text-black">{addr.label}</p>
-                                            {addr.isDefault && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#295DA9] text-white">Par défaut</span>}
+                                            {addr.isDefault && (
+                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#D3E5FE", color: "#295DA9" }}>
+                                                    Principale
+                                                </span>
+                                            )}
                                         </div>
                                         <p className="text-sm text-gray-600">{addr.address}</p>
                                         <p className="text-xs text-gray-400 mt-0.5">{addr.city} — {addr.postalCode}</p>
                                         <div className="flex items-center gap-3 mt-3">
-                                            <button type="button" onClick={() => { setEditingId(addr.id); setEditLabel(addr.label); setEditAddress(addr.address); setEditCity(addr.city); setEditPostalCode(addr.postalCode) }}
-                                                className="text-xs font-semibold text-[#295DA9] hover:text-[#1e4a8a] cursor-pointer transition-colors">Modifier</button>
+                                            <button type="button"
+                                                onClick={() => { setEditingId(addr.id); setEditLabel(addr.label); setEditAddress(addr.address); setEditCity(addr.city); setEditPostalCode(addr.postalCode) }}
+                                                className="text-xs font-semibold text-[#295DA9] hover:text-[#1e4a8a] cursor-pointer transition-colors">
+                                                Modifier
+                                            </button>
                                             {!addr.isDefault && (
                                                 <>
                                                     <span className="text-gray-200">·</span>
                                                     <button type="button" onClick={() => handleSetDefault(addr.id)} disabled={addressLoading}
-                                                        className="text-xs text-gray-400 hover:text-gray-700 cursor-pointer disabled:opacity-40">Par défaut</button>
+                                                        className="text-xs text-gray-400 hover:text-black cursor-pointer disabled:opacity-40 transition-colors">
+                                                        Définir par défaut
+                                                    </button>
                                                     <span className="text-gray-200">·</span>
                                                     <button type="button" onClick={() => handleDeleteAddress(addr.id)} disabled={addressLoading}
-                                                        className="text-xs text-red-400 hover:text-red-600 cursor-pointer disabled:opacity-40">Supprimer</button>
+                                                        className="text-xs text-red-400 hover:text-red-600 cursor-pointer disabled:opacity-40 transition-colors">
+                                                        Supprimer
+                                                    </button>
                                                 </>
                                             )}
                                         </div>
@@ -373,49 +386,50 @@ export default function ProfilePage() {
                             )}
                         </div>
                     ))}
-                </div>
 
-                <AnimatePresence>
-                    {showAddAddress && (
-                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
-                            style={{ overflow: showAddAddress ? "visible" : "hidden" }}>
-                            <div className="p-4 rounded-xl border-2 border-dashed border-[#295DA9]/30 bg-[#295DA9]/2 space-y-3">
-                                <p className="text-xs font-bold text-[#295DA9] uppercase tracking-wider">Nouvelle adresse</p>
-                                <input type="text" value={newLabel} onChange={e => setNewLabel(e.target.value)} className={ic} placeholder="Libellé (ex: Bureau, Domicile)" />
-                                <input type="text" value={newAddress} onChange={e => setNewAddress(e.target.value)} className={ic} placeholder="Adresse complète" />
-                                <div className="grid grid-cols-2 gap-2">
-                                    <CityDropdown value={newCity} onChange={setNewCity} cities={citiesList} />
-                                    <input type="text" value={newPostalCode} onChange={e => setNewPostalCode(e.target.value.replace(/\D/g, ""))} className={ic} placeholder="Code postal" />
+                    <AnimatePresence>
+                        {showAddAddress && (
+                            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                                style={{ overflow: showAddAddress ? "visible" : "hidden" }}>
+                                <div className="p-4 rounded-xl border border-black space-y-3">
+                                    <p className="text-xs font-bold text-black uppercase tracking-wider">Nouvelle adresse</p>
+                                    <input type="text" value={newLabel} onChange={e => setNewLabel(e.target.value)} className={ic} placeholder="Libellé (ex: Bureau, Domicile)" />
+                                    <input type="text" value={newAddress} onChange={e => setNewAddress(e.target.value)} className={ic} placeholder="Adresse complète" />
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <CityDropdown value={newCity} onChange={setNewCity} cities={citiesList} />
+                                        <input type="text" value={newPostalCode} onChange={e => setNewPostalCode(e.target.value.replace(/\D/g, ""))} className={ic} placeholder="Code postal" />
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <button type="button" onClick={handleAddAddress}
+                                            disabled={addAddressLoading || !newLabel || !newAddress || !newCity || !newPostalCode}
+                                            className="px-5 py-2 rounded-full text-xs font-bold text-white bg-black cursor-pointer disabled:opacity-40">
+                                            {addAddressLoading ? "..." : "Ajouter"}
+                                        </button>
+                                        <button type="button"
+                                            onClick={() => { setShowAddAddress(false); setNewLabel(""); setNewAddress(""); setNewCity(""); setNewPostalCode("") }}
+                                            className="px-5 py-2 rounded-full text-xs font-medium text-gray-500 hover:text-black border border-gray-200 cursor-pointer">
+                                            Annuler
+                                        </button>
+                                    </div>
                                 </div>
-                                <div className="flex gap-2">
-                                    <button type="button" onClick={handleAddAddress} disabled={addAddressLoading || !newLabel || !newAddress || !newCity || !newPostalCode}
-                                        className="px-5 py-2 rounded-full text-xs font-bold text-white bg-[#295DA9] cursor-pointer disabled:opacity-40">
-                                        {addAddressLoading ? "..." : "Ajouter"}
-                                    </button>
-                                    <button type="button" onClick={() => { setShowAddAddress(false); setNewLabel(""); setNewAddress(""); setNewCity(""); setNewPostalCode("") }}
-                                        className="px-5 py-2 rounded-full text-xs font-medium text-gray-500 hover:text-black border border-gray-200 cursor-pointer">
-                                        Annuler
-                                    </button>
-                                </div>
-                            </div>
-                        </motion.div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    {!showAddAddress && (
+                        <button onClick={() => setShowAddAddress(true)}
+                            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-gray-200 text-sm text-gray-400 hover:border-black hover:text-black transition-all cursor-pointer">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round">
+                                <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" />
+                                <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" />
+                            </svg>
+                            Ajouter une adresse
+                        </button>
                     )}
-                </AnimatePresence>
+                </div>
+            </Section>
 
-                {!showAddAddress && (
-                    <button onClick={() => setShowAddAddress(true)}
-                        className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-gray-200 text-sm text-gray-400 hover:border-[#295DA9] hover:text-[#295DA9] transition-all cursor-pointer">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round">
-                            <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" />
-                            <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" />
-                        </svg>
-                        Ajouter une adresse
-                    </button>
-                )}
-            </div>
-
-            <div className="bg-white rounded-2xl   px-0 sm:px-6 py-5 space-y-4">
-                <h2 className="text-base font-bold text-black">Sécurité</h2>
+            <Section title="Sécurité">
                 {isGoogleOnly ? (
                     <div className="p-4 rounded-xl bg-amber-50 border border-amber-100">
                         <p className="text-sm font-semibold text-amber-700 mb-1">Compte Google</p>
@@ -431,7 +445,9 @@ export default function ProfilePage() {
                             <div>
                                 <label className={lc}>Nouveau mot de passe</label>
                                 <input name="newPassword" type="password" required value={newPassword} onChange={e => setNewPassword(e.target.value)} className={ic} placeholder="••••••••" autoComplete="new-password" />
-                                {newPassword.length > 0 && newPassword.length < 8 && <p className="text-[11px] text-amber-500 mt-1.5">Au moins 8 caractères</p>}
+                                {newPassword.length > 0 && newPassword.length < 8 && (
+                                    <p className="text-[11px] text-amber-500 mt-1.5">Au moins 8 caractères</p>
+                                )}
                             </div>
                             <div>
                                 <label className={lc}>Confirmer</label>
@@ -448,14 +464,14 @@ export default function ProfilePage() {
                                 <AnimatePresence mode="wait">
                                     <motion.span key={passwordResult?.success ? "ok" : passwordPending ? "load" : "idle"}
                                         initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="block">
-                                        {passwordResult?.success ? "Modifié ✓" : passwordPending ? "Modification..." : passwordResult?.error ? passwordResult.error : "Changer le mot de passe"}
+                                        {passwordResult?.success ? "Modifié" : passwordPending ? "Modification..." : passwordResult?.error ? passwordResult.error : "Changer le mot de passe"}
                                     </motion.span>
                                 </AnimatePresence>
                             </motion.button>
                         </div>
                     </form>
                 )}
-            </div>
+            </Section>
 
             <div className="h-6" />
         </div>
