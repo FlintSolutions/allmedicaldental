@@ -281,7 +281,7 @@ export default function CheckoutPage() {
                                 </div>
                                 {!user && (
                                     <p className="text-sm text-gray-400 mt-1">
-                                        Vous commandez déjà client ?{"        "}
+                                        Êtes-vous déjà client ?{"        "}
                                         <Link href="/connexion" className="font-semibold ml-4 text-black hover:underline transition-all">
                                             Se connecter
                                         </Link>

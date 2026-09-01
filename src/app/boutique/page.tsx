@@ -3,8 +3,10 @@ import BoutiqueContent from "./BoutiqueContent"
 
 export default function BoutiquePage() {
   return (
-    <Suspense>
-      <BoutiqueContent />
-    </Suspense>
+    <>
+      <Suspense>
+        <BoutiqueContent />
+      </Suspense>
+    </>
   )
 }

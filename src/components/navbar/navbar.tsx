@@ -412,7 +412,7 @@ export default function Navbar({ user, categories, showPromo, showFlash, shippin
                       <Link
                         href={`/product-category/y=${cat.slug}`}
                         onClick={() => setCategoriesOpen(false)}
-                        className="flex flex-col gap-2 group"
+                        className="flex flex-col gap-2 group py-8"
                       >
                         <div className="rounded-2xl overflow-hidden bg-white/10 flex-shrink-0" style={{ width: "108px", height: "108px" }}>
                           {cat.image && (
@@ -427,20 +427,6 @@ export default function Navbar({ user, categories, showPromo, showFlash, shippin
                           {cat.name}
                         </span>
                       </Link>
-                      {cat.children && cat.children.length > 0 && (
-                        <div className="flex flex-col gap-1">
-                          {cat.children.slice(0, 3).map((child) => (
-                            <Link
-                              key={child.id}
-                              href={`/product-category/y=${child.slug}`}
-                              onClick={() => setCategoriesOpen(false)}
-                              className="text-xs text-white/50 hover:text-white/90 transition-colors truncate"
-                            >
-                              {child.name}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>

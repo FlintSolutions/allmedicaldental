@@ -298,18 +298,18 @@ type Props = {
 
 
 const CartSvg = () => (
-<svg  height="20" viewBox="0 0 21 23" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M11.347 21.6938H8.24288C4.82838 21.6938 3.12113 21.6938 2.06056 20.6332C1 19.5727 1 17.8654 1 14.4509V10.3121C1 8.36069 1 7.386 1.60633 6.77967C2.21266 6.17334 3.18735 6.17334 5.13879 6.17334H13.4164C15.3678 6.17334 16.3425 6.17334 16.9488 6.77967C17.5552 7.386 17.5552 8.36069 17.5552 10.3121V12.3815" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M13.4162 8.76023C13.4162 4.76009 11.5641 1 9.27746 1C6.99078 1 5.13867 4.76009 5.13867 8.76023M13.4162 18.5899H19.6244M16.5203 21.6939V15.4858" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+  <svg height="20" viewBox="0 0 21 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.347 21.6938H8.24288C4.82838 21.6938 3.12113 21.6938 2.06056 20.6332C1 19.5727 1 17.8654 1 14.4509V10.3121C1 8.36069 1 7.386 1.60633 6.77967C2.21266 6.17334 3.18735 6.17334 5.13879 6.17334H13.4164C15.3678 6.17334 16.3425 6.17334 16.9488 6.77967C17.5552 7.386 17.5552 8.36069 17.5552 10.3121V12.3815" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M13.4162 8.76023C13.4162 4.76009 11.5641 1 9.27746 1C6.99078 1 5.13867 4.76009 5.13867 8.76023M13.4162 18.5899H19.6244M16.5203 21.6939V15.4858" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
 )
 
 const CheckSvg = () => (
-<svg  height="20" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M11.347 21.6933H8.24288C4.82838 21.6933 3.12113 21.6933 2.06056 20.6327C1 19.5722 1 17.8649 1 14.4504V10.3116C1 8.3602 1 7.38552 1.60633 6.77918C2.21266 6.17285 3.18735 6.17285 5.13879 6.17285H13.4164C15.3678 6.17285 16.3425 6.17285 16.9488 6.77918C17.5552 7.38552 17.5552 8.3602 17.5552 10.3116V12.381" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M13.4162 8.76023C13.4162 4.76009 11.5641 1 9.27746 1C6.99078 1 5.13867 4.76009 5.13867 8.76023" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M13 18C13.6667 18.6667 14.2845 21.3578 15 21C16 20.5 17 18.5 19 16" stroke="black" stroke-width="2" stroke-linecap="round"/>
-</svg>
+  <svg height="20" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.347 21.6933H8.24288C4.82838 21.6933 3.12113 21.6933 2.06056 20.6327C1 19.5722 1 17.8649 1 14.4504V10.3116C1 8.3602 1 7.38552 1.60633 6.77918C2.21266 6.17285 3.18735 6.17285 5.13879 6.17285H13.4164C15.3678 6.17285 16.3425 6.17285 16.9488 6.77918C17.5552 7.38552 17.5552 8.3602 17.5552 10.3116V12.381" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M13.4162 8.76023C13.4162 4.76009 11.5641 1 9.27746 1C6.99078 1 5.13867 4.76009 5.13867 8.76023" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M13 18C13.6667 18.6667 14.2845 21.3578 15 21C16 20.5 17 18.5 19 16" stroke="black" strokeWidth="2" strokeLinecap="round" />
+  </svg>
 
 )
 
@@ -427,7 +427,7 @@ export default function ProductCard2({ product, accountType, onAddToCart }: Prop
   const handleWish = async (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    if (!user) return
+    if (!user) { window.location.href = "/connexion"; return }
     await toggleWishlist(product.id)
   }
 
@@ -511,8 +511,7 @@ export default function ProductCard2({ product, accountType, onAddToCart }: Prop
 
             <button
               onClick={handleWish}
-              disabled={!user}
-              className="absolute top-2 right-2 w-9 h-9 rounded-xl flex items-center justify-center z-10 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="absolute top-2 right-2 w-9 h-9 rounded-xl flex items-center justify-center z-10 transition-opacity cursor-pointer"
               style={{ backgroundColor: isRupture ? "#9ca3af" : wished ? "#295DA9" : "#295DA9" }}
             >
               <svg width="15" height="15" viewBox="0 0 24 24"

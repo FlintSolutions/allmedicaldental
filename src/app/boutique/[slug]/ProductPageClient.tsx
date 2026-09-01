@@ -154,7 +154,7 @@ function RelatedCarousel({ product, accountType }: { product: Product; accountTy
             <p className="text-xs font-bold text-[#295DA9] uppercase tracking-widest">Vous aimerez aussi</p>
             <h2 className="text-2xl lg:text-3xl font-black text-gray-900">{product.category.name}</h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             <CircleArrow dir="left" disabled={atStart || loading} onClick={() => scroll("left")} />
             <CircleArrow dir="right" disabled={atEnd || loading} onClick={() => scroll("right")} />
           </div>
@@ -181,6 +181,10 @@ function RelatedCarousel({ product, accountType }: { product: Product; accountTy
           ))}
         </div>
       )}
+      <div className="flex lg:hidden items-center justify-center gap-3 mt-6">
+        <CircleArrow dir="left" disabled={atStart || loading} onClick={() => scroll("left")} />
+        <CircleArrow dir="right" disabled={atEnd || loading} onClick={() => scroll("right")} />
+      </div>
     </section>
   )
 }
@@ -202,8 +206,8 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
 
   const wished = isWished(product.id)
   const [added, setAdded] = useState(false)
-  const [activeTab, setActiveTab] = useState<"description" | "caracteristiques" | "fiche">("description")
-  const [avisOpen, setAvisOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState<"description" | "caracteristiques" | "fiche" | "avis">("description")
+
 
   const isRupture = selectedVariant.stock === 0
   const basePrice = selectedVariant.priceParticulier
@@ -261,7 +265,7 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
   const waLink = waNumber ? `https://wa.me/${waNumber}?text=Bonjour, je souhaite commander : ${encodeURIComponent(product.title)} (${qty} unité${qty > 1 ? "s" : ""})` : "#"
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white lg:pt-0 pt-10">
 
       <div className="hidden lg:block w-[90%] mx-auto pt-28 pb-16">
         <div className="flex items-center gap-2 mb-8">
@@ -275,23 +279,23 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
         <div className="flex gap-10 xl:gap-14 items-start">
 
           <div className="w-1/2 flex flex-col gap-6">
-            <div className="rounded-2xl overflow-hidden relative w-full aspect-square"
-              style={{ backgroundImage: "url('/productbg.png')", backgroundSize: "cover", backgroundPosition: "center" }}>
-              <img src={`${IMG_BASE}${selectedImage}`} alt={product.title}
-                className="absolute inset-0 w-full h-full object-contain transition-all duration-300" />
-            </div>
-
-            {product.images.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
-                {product.images.map((img) => (
-                  <button key={img.id} onClick={() => setSelectedImage(img.url)}
-                    className="flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer relative"
-                    style={{ borderColor: selectedImage === img.url ? "#295DA9" : "transparent", outline: selectedImage === img.url ? "none" : "1px solid #f3f4f6", backgroundImage: "url('/productbg.png')", backgroundSize: "cover", backgroundPosition: "center" }}>
-                    <img src={`${IMG_BASE}${img.url}`} alt="" className="w-full h-full object-contain" />
-                  </button>
-                ))}
+            <div className="flex gap-3">
+              {product.images.length > 1 && (
+                <div className="flex flex-col gap-2 overflow-y-auto max-h-[480px]" style={{ scrollbarWidth: "none" }}>
+                  {product.images.map((img) => (
+                    <button key={img.id} onClick={() => setSelectedImage(img.url)}
+                      className="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border-2 transition-all cursor-pointer relative"
+                      style={{ borderColor: selectedImage === img.url ? "#295DA9" : "transparent", outline: selectedImage === img.url ? "none" : "1px solid #f3f4f6" }}>
+                      <img src={`${IMG_BASE}${img.url}`} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="rounded-2xl overflow-hidden relative flex-1 aspect-square ml-4">
+                <img src={`${IMG_BASE}${selectedImage}`} alt={product.title}
+                  className="absolute inset-0 w-full h-full object-cover transition-all duration-300" />
               </div>
-            )}
+            </div>
 
             <div>
               <div className="flex border-b border-gray-100 gap-1" style={{ scrollbarWidth: "none" }}>
@@ -543,7 +547,7 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
                 </AnimatePresence>
               </motion.button>
 
-              <button onClick={() => user && toggleWishlist(product.id)} disabled={!user}
+              <button onClick={() => user ? toggleWishlist(product.id) : (window.location.href = "/connexion")}
                 className="h-11 px-4 flex items-center justify-center rounded-[30%] transition-all cursor-pointer flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{ backgroundColor: "#F0F0F0" }}>
                 <HeartIcon filled={wished} />
@@ -581,7 +585,7 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
             <Link href="/boutique" className="w-9 h-9 rounded-full flex items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.25)", backdropFilter: "blur(6px)" }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round"><path d="M19 12H5M12 5l-7 7 7 7" /></svg>
             </Link>
-            <button onClick={() => user && toggleWishlist(product.id)} disabled={!user}
+            <button onClick={() => user ? toggleWishlist(product.id) : (window.location.href = "/connexion")}
               className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-40"
               style={{ backgroundColor: "rgba(0,0,0,0.25)", backdropFilter: "blur(6px)" }}>
               <HeartIcon filled={wished} />
@@ -720,11 +724,11 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
               )}
             </AnimatePresence>
             <div className="border-t border-gray-100 mt-4">
-              <button onClick={() => setAvisOpen(o => !o)} className={`w-full py-2.5 text-[11px] font-semibold transition-all cursor-pointer border-b-2 text-left px-1 ${avisOpen ? "border-[#295DA9] text-[#295DA9]" : "border-transparent text-gray-400"}`}>
+              <button onClick={() => setActiveTab("avis")} className={`w-full py-2.5 text-[11px] font-semibold transition-all cursor-pointer border-b-2 text-left px-1 ${activeTab === "avis" ? "border-[#295DA9] text-[#295DA9]" : "border-transparent text-gray-400"}`}>
                 Avis ({reviews.length})
               </button>
               <AnimatePresence mode="wait">
-                {avisOpen && (
+                {activeTab === "avis" && (
                   <motion.div key="avis" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="space-y-4 pt-4">
                     {reviews.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-10 gap-2">

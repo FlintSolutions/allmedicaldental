@@ -495,12 +495,8 @@ export default function InscriptionPage() {
                                         <div className="flex flex-col gap-2">
                                             <input name="deliveryAddress" type="text" required value={deliveryAddress} onChange={(e) => { setDeliveryAddress(e.target.value); resetBtn() }} placeholder="Adresse" className={ic} />
                                             <div className="grid grid-cols-2 gap-2">
-                                                <select name="deliveryCity" required value={deliveryCity} onChange={(e) => { setDeliveryCity(e.target.value); resetBtn() }} className={ic}>
-                                                    <option value="" disabled>Ville</option>
-                                                    {citiesList.map(c => (
-                                                        <option key={c} value={c}>{c}</option>
-                                                    ))}
-                                                </select>
+                                                <CityDropdown value={deliveryCity} onChange={(v) => { setDeliveryCity(v); resetBtn() }} cities={citiesList} />
+                                                <input type="hidden" name="deliveryCity" value={deliveryCity} />
                                                 <input name="deliveryPostalCode" type="text" required value={deliveryPostalCode} onChange={(e) => { setDeliveryPostalCode(e.target.value.replace(/\D/g, "")); resetBtn() }} placeholder="Code postal" className={ic} />
                                             </div>
                                         </div>

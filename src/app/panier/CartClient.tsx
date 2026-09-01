@@ -227,7 +227,7 @@ export default function CartClient({ whatsapp, shippingThreshold }: { whatsapp: 
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-5 px-4">
         <div className="w-20 h-20 rounded-2xl  flex items-center justify-center">
-          <svg  height="50" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg height="50" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M11.097 22.1933C11.5112 22.1933 11.847 21.8575 11.847 21.4433C11.847 21.0291 11.5112 20.6933 11.097 20.6933V21.4433V22.1933ZM1.81056 20.3827L2.34089 19.8524H2.34089L1.81056 20.3827ZM16.5552 12.131C16.5552 12.5452 16.8909 12.881 17.3052 12.881C17.7194 12.881 18.0552 12.5452 18.0552 12.131H17.3052H16.5552ZM12.4162 8.51023C12.4162 8.92444 12.752 9.26023 13.1662 9.26023C13.5804 9.26023 13.9162 8.92444 13.9162 8.51023H13.1662H12.4162ZM4.1386 8.51023C4.1386 8.92444 4.47438 9.26023 4.8886 9.26023C5.30281 9.26023 5.6386 8.92444 5.6386 8.51023H4.8886H4.1386ZM13.2197 19.6817C12.9268 19.9746 12.9268 20.4495 13.2197 20.7424C13.5126 21.0353 13.9874 21.0353 14.2803 20.7424L13.75 20.212L13.2197 19.6817ZM18.7424 16.2804C19.0352 15.9875 19.0352 15.5126 18.7424 15.2197C18.4495 14.9268 17.9746 14.9268 17.6817 15.2197L18.212 15.75L18.7424 16.2804ZM14.341 15.2197C14.0481 14.9268 13.5732 14.9268 13.2803 15.2197C12.9874 15.5126 12.9874 15.9874 13.2803 16.2803L13.8107 15.75L14.341 15.2197ZM17.7424 20.7424C18.0352 21.0352 18.5101 21.0352 18.803 20.7424C19.0959 20.4495 19.0959 19.9746 18.803 19.6817L18.2727 20.212L17.7424 20.7424ZM11.097 21.4433V20.6933H7.99288V21.4433V22.1933H11.097V21.4433ZM7.99288 21.4433V20.6933C6.26443 20.6933 5.04353 20.6917 4.11892 20.5674C3.21586 20.446 2.70858 20.2201 2.34089 19.8524L1.81056 20.3827L1.28023 20.9131C1.97311 21.606 2.84974 21.9103 3.91908 22.0541C4.96685 22.1949 6.30683 22.1933 7.99288 22.1933V21.4433ZM1.81056 20.3827L2.34089 19.8524C1.97321 19.4847 1.74728 18.9774 1.62588 18.0744C1.50159 17.1498 1.5 15.9289 1.5 14.2004H0.75H0C0 15.8865 -0.00159234 17.2265 0.139257 18.2742C0.283003 19.3436 0.587356 20.2202 1.28023 20.9131L1.81056 20.3827ZM0.75 14.2004H1.5V10.0616H0.75H0V14.2004H0.75ZM0.75 10.0616H1.5C1.5 9.0647 1.50159 8.39276 1.5691 7.89099C1.63368 7.41094 1.74596 7.20021 1.88666 7.05951L1.35633 6.52918L0.826002 5.99885C0.360369 6.46449 0.169491 7.04426 0.0824874 7.691C-0.0015949 8.31602 0 9.10714 0 10.0616H0.75ZM1.35633 6.52918L1.88666 7.05951C2.02736 6.91881 2.23809 6.80653 2.71814 6.74195C3.2199 6.67445 3.89185 6.67285 4.88879 6.67285V5.92285V5.17285C3.93429 5.17285 3.14317 5.17126 2.51815 5.25534C1.87141 5.34234 1.29164 5.53322 0.826002 5.99885L1.35633 6.52918ZM4.88879 5.92285V6.67285H13.1664V5.92285V5.17285H4.88879V5.92285ZM13.1664 5.92285V6.67285C14.1633 6.67285 14.8352 6.67445 15.337 6.74195C15.8171 6.80653 16.0278 6.91881 16.1685 7.05951L16.6988 6.52918L17.2292 5.99885C16.7635 5.53322 16.1837 5.34234 15.537 5.25534C14.912 5.17126 14.1209 5.17285 13.1664 5.17285V5.92285ZM16.6988 6.52918L16.1685 7.05951C16.3092 7.20021 16.4215 7.41094 16.4861 7.89099C16.5536 8.39276 16.5552 9.0647 16.5552 10.0616H17.3052H18.0552C18.0552 9.10714 18.0567 8.31602 17.9727 7.691C17.8857 7.04426 17.6948 6.46449 17.2292 5.99885L16.6988 6.52918ZM17.3052 10.0616H16.5552V12.131H17.3052H18.0552V10.0616H17.3052ZM13.1662 8.51023H13.9162C13.9162 6.40543 13.431 4.34409 12.6197 2.78403C11.8336 1.2725 10.6053 0 9.02739 0V0.75V1.5C9.73611 1.5 10.5772 2.10755 11.2889 3.47609C11.9753 4.79612 12.4162 6.61489 12.4162 8.51023H13.1662ZM9.02739 0.75V0C7.44943 0 6.22112 1.2725 5.43508 2.78403C4.62381 4.34409 4.1386 6.40543 4.1386 8.51023H4.8886H5.6386C5.6386 6.61489 6.07944 4.79612 6.76589 3.47609C7.47757 2.10755 8.31867 1.5 9.02739 1.5V0.75ZM13.75 20.212L14.2803 20.7424L16.5417 18.481L16.0114 17.9507L15.481 17.4204L13.2197 19.6817L13.75 20.212ZM16.0114 17.9507L16.5417 18.481L18.7424 16.2804L18.212 15.75L17.6817 15.2197L15.481 17.4204L16.0114 17.9507ZM13.8107 15.75L13.2803 16.2803L15.481 18.481L16.0114 17.9507L16.5417 17.4204L14.341 15.2197L13.8107 15.75ZM16.0114 17.9507L15.481 18.481L17.7424 20.7424L18.2727 20.212L18.803 19.6817L16.5417 17.4204L16.0114 17.9507Z" fill="#295DA9" />
           </svg>
 
@@ -248,9 +248,9 @@ export default function CartClient({ whatsapp, shippingThreshold }: { whatsapp: 
 
       <div className="hidden lg:flex w-[90%] mx-auto pt-28 pb-16 gap-[2%] items-start">
 
-        <div className="w-[70%] flex flex-col pt-6">
+        <div className="w-[70%] flex flex-col">
 
-          <div className="pb-6 border-b border-black" style={{ height: isPro ? "60px" : "150px" }}>
+          <div className="pb-6 border-b border-black" style={{ height: "150px" }}>
             <div className="flex items-center gap-3 mb-5">
               <h1 className="text-4xl font-headline font-bold text-black tracking-tight">Mon panier</h1>
               <span className="text-xs font-bold px-2.5 py-1 rounded-full self-center" style={{ backgroundColor: "#D3E5FE", color: "#295DA9" }}>
@@ -258,22 +258,22 @@ export default function CartClient({ whatsapp, shippingThreshold }: { whatsapp: 
               </span>
             </div>
 
-            {!isPro && (
-              <div className="w-[31.5%]">
-                <p className="text-xs text-gray-500 font-medium mb-1.5">
-                  {reached ? " Livraison offerte !" : <>Plus que <span className="font-bold text-black">{Math.round(remaining)} MAD</span> avant la livraison offerte</>}
-                </p>
-                <div className="h-1.5 rounded-full overflow-hidden bg-gray-200">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                    className="h-full rounded-full bg-[#295DA9]"
-                  />
-                </div>
-                <p className="text-[11px] text-gray-400 font-medium text-right mt-1">{Math.round(total)} / {shippingThreshold} MAD HT</p>
+
+            <div className="w-[31.5%]">
+              <p className="text-xs text-gray-500 font-medium mb-1.5">
+                {reached ? " Livraison offerte !" : <>Plus que <span className="font-bold text-black">{Math.round(remaining)} MAD</span> avant la livraison offerte</>}
+              </p>
+              <div className="h-1.5 rounded-full overflow-hidden bg-gray-200">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress}%` }}
+                  transition={{ duration: 0.6, ease: "easeOut" }}
+                  className="h-full rounded-full bg-[#295DA9]"
+                />
               </div>
-            )}
+              <p className="text-[11px] text-gray-400 font-medium text-right mt-1">{Math.round(total)} / {shippingThreshold} MAD HT</p>
+            </div>
+
 
             <AnimatePresence>
               {hasIssues && validated && (
@@ -363,7 +363,7 @@ export default function CartClient({ whatsapp, shippingThreshold }: { whatsapp: 
 
         <div className="w-[28%] flex flex-col sticky top-34">
 
-          <div className="pb-6 border-b border-black flex items-end " style={{ height: isPro ? "60px" : "150px" }}>
+          <div className="pb-6 border-b border-black flex items-end " style={{ height: "150px" }}>
             <h2 className="text-4xl font-headline font-bold text-black tracking-tight">Récapitulatif</h2>
           </div>
           <div className="pt-5 flex flex-col gap-4">
@@ -427,7 +427,7 @@ export default function CartClient({ whatsapp, shippingThreshold }: { whatsapp: 
       </div>
 
       <div className="lg:hidden min-h-screen">
-        <div className="bg-white border-b border-black px-4 pt-16 pb-4">
+        <div className="bg-white border-b border-black px-4 pt-28 pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-headline font-bold text-black">Mon panier</h1>
@@ -547,8 +547,8 @@ export default function CartClient({ whatsapp, shippingThreshold }: { whatsapp: 
                 <Link href="/checkout"
                   className="flex-1 h-11 flex items-center justify-center gap-2 rounded-full text-white text-sm font-bold hover:opacity-90 transition-opacity"
                   style={{ backgroundColor: "#295DA9" }}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round">
-                    <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                   Commander
                 </Link>

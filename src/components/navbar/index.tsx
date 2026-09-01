@@ -12,7 +12,7 @@ export default async function NavbarWrapper({ shippingThreshold }: { shippingThr
   return (
     <>
       <Navbar user={user} categories={categories} showPromo={showPromo} showFlash={showFlash} shippingThreshold={shippingThreshold} />
-      <MobNavbar user={user} categories={categories} showPromo={showPromo} showFlash={showFlash} />
+      <MobNavbar user={user} categories={categories} showPromo={showPromo} showFlash={showFlash} shippingThreshold={shippingThreshold} />
     </>
   )
 }

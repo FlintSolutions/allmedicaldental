@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Script from "next/script"
 import "./globals.css"
 import NavbarWrapper from "@/components/navbar"
 import { AuthProvider } from "@/context/AuthContext"
@@ -100,6 +101,44 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   ])
   const pixelId = settings.metaPixel ?? null
 
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "MedicalOrganization",
+    "name": "All Medical",
+    "url": BASE_URL,
+    "logo": `${BASE_URL}/favicon.png`,
+    "image": `${BASE_URL}/og-image.png`,
+    "description": "Fournisseur de matériel et consommables dentaires au Maroc pour professionnels de santé dentaire.",
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "MA",
+      "addressRegion": "Maroc",
+    },
+    "sameAs": [],
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "09:00",
+      "closes": "18:00",
+    },
+    "priceRange": "$$",
+  }
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "All Medical",
+    "url": BASE_URL,
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": `${BASE_URL}/boutique?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  }
+
   return (
     <html lang="fr">
       <head>
@@ -123,9 +162,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }
           `
         }} />
+      </head>
+      <body className="min-h-screen" style={{ backgroundColor: "#ffffff" }} suppressHydrationWarning>
+        <Script
+          id="schema-organization"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
+        <Script
+          id="schema-website"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
         {pixelId && (
           <>
-            <script
+            <Script
+              id="fb-pixel"
+              strategy="afterInteractive"
               dangerouslySetInnerHTML={{
                 __html: `
                   !function(f,b,e,v,n,t,s)
@@ -141,61 +194,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 `,
               }}
             />
-            <noscript
-              dangerouslySetInnerHTML={{
-                __html: `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1"/>`,
-              }}
-            />
+            <noscript>
+              <img
+                height="1"
+                width="1"
+                style={{ display: "none" }}
+                src={`https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`}
+                alt=""
+              />
+            </noscript>
           </>
         )}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "MedicalOrganization",
-              "name": "All Medical",
-              "url": BASE_URL,
-              "logo": `${BASE_URL}/favicon.png`,
-              "image": `${BASE_URL}/og-image.png`,
-              "description": "Fournisseur de matériel et consommables dentaires au Maroc pour professionnels de santé dentaire.",
-              "address": {
-                "@type": "PostalAddress",
-                "addressCountry": "MA",
-                "addressRegion": "Maroc",
-              },
-              "sameAs": [],
-              "openingHoursSpecification": {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                "opens": "09:00",
-                "closes": "18:00",
-              },
-              "priceRange": "$$",
-            }),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              "name": "All Medical",
-              "url": BASE_URL,
-              "potentialAction": {
-                "@type": "SearchAction",
-                "target": {
-                  "@type": "EntryPoint",
-                  "urlTemplate": `${BASE_URL}/boutique?q={search_term_string}`,
-                },
-                "query-input": "required name=search_term_string",
-              },
-            }),
-          }}
-        />
-      </head>
-      <body className="min-h-screen" style={{ backgroundColor: "#ffffff" }} suppressHydrationWarning>
         <div id="page-loader" />
         <AuthProvider>
           <CartProvider>
