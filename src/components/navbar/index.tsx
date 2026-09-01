@@ -2,7 +2,7 @@ import { getNavUser, getNavCategories, hasLivePromotion, isFlashVenteActive } fr
 import Navbar from "./navbar"
 import MobNavbar from "./mobnavbar"
 
-export default async function NavbarWrapper() {
+export default async function NavbarWrapper({ shippingThreshold }: { shippingThreshold: number }) {
   const [user, categories, showPromo, showFlash] = await Promise.all([
     getNavUser(),
     getNavCategories(),
@@ -11,7 +11,7 @@ export default async function NavbarWrapper() {
   ])
   return (
     <>
-      <Navbar user={user} categories={categories} showPromo={showPromo} showFlash={showFlash} />
+      <Navbar user={user} categories={categories} showPromo={showPromo} showFlash={showFlash} shippingThreshold={shippingThreshold} />
       <MobNavbar user={user} categories={categories} showPromo={showPromo} showFlash={showFlash} />
     </>
   )

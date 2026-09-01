@@ -7,6 +7,7 @@ import { WishlistProvider } from "@/context/WishlistContext"
 import Footer from "./footer"
 import { getFooterSettings } from "./footer.actions"
 import AddToCartToast from "@/components/toast/AddToCart"
+import { getShippingThreshold } from "@/app/checkout/actions"
 
 const BASE_URL = process.env.FRONTEND_URL!
 
@@ -93,7 +94,10 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getFooterSettings()
+  const [settings, shippingThreshold] = await Promise.all([
+    getFooterSettings(),
+    getShippingThreshold(),
+  ])
   const pixelId = settings.metaPixel ?? null
 
   return (
@@ -196,7 +200,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <NavbarWrapper />
+              <NavbarWrapper shippingThreshold={shippingThreshold} />
               <AddToCartToast />
               {children}
               <Footer />

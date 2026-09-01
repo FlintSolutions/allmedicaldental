@@ -34,15 +34,6 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
   )
 }
 
-function CartIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-      <line x1="3" y1="6" x2="21" y2="6" />
-      <path d="M16 10a4 4 0 01-8 0" />
-    </svg>
-  )
-}
 
 
 function QuickViewModal({
@@ -118,15 +109,19 @@ function QuickViewModal({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 20 }}
         transition={{ type: "spring", damping: 32, stiffness: 320 }}
-        className="relative w-full sm:max-w-5xl bg-white sm:rounded-2xl rounded-t-2xl overflow-hidden z-10 max-h-[92vh] sm:max-h-[85vh] flex flex-col"
+        drag="y"
+        dragConstraints={{ top: 0 }}
+        dragElastic={{ top: 0, bottom: 0.3 }}
+        onDragEnd={(_, info) => { if (info.offset.y > 80) onClose() }}
+        className="relative w-full sm:max-w-5xl bg-white sm:rounded-2xl rounded-t-2xl overflow-hidden z-10 sm:max-h-[85vh] max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mt-3 mb-1 sm:hidden" />
 
-        <div className="flex flex-col sm:flex-row flex-1 overflow-hidden">
-          <div className="w-full sm:w-[42%] flex-shrink-0 bg-[#F8F8F8] relative" style={{ aspectRatio: "1 / 1" }}>
+        <div className="flex flex-col sm:flex-row flex-1 sm:overflow-hidden overflow-y-auto">
+          <div className="w-full sm:w-[42%] flex-shrink-0 bg-[#F8F8F8] relative sm:aspect-square">
             {imageUrl ? (
-              <img src={imageUrl} alt={product.title} className="absolute inset-0 w-full h-full object-cover" />
+              <img src={imageUrl} alt={product.title} className="w-full h-auto sm:absolute sm:inset-0 sm:h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" strokeWidth="1">
@@ -145,21 +140,17 @@ function QuickViewModal({
               </div>
             )}
 
-            {hasDiscount && discountPercent && !isRupture && (
-              <div className="absolute top-3 left-3 w-10 h-9 flex items-center justify-center bg-[#E8642A] text-white text-[10px] font-bold rounded-xl">
-                -{discountPercent}%
-              </div>
-            )}
+
           </div>
 
-          <div className="flex-1 flex flex-col overflow-y-auto">
+          <div className="flex-1 flex flex-col sm:overflow-y-auto">
             <div className="flex items-center justify-between px-6 pt-5 pb-0">
               <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-[0.15em]">
                 {product.category?.name}
               </span>
               <button
                 onClick={onClose}
-                className="w-7 h-7 rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+                className="hidden sm:flex w-8 h-8 rounded-xl items-center justify-center cursor-pointer flex-shrink-0"
                 style={{ backgroundColor: "#295DA9" }}
               >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
@@ -304,6 +295,24 @@ type Props = {
   rating?: number
   reviewCount?: number
 }
+
+
+const CartSvg = () => (
+<svg  height="20" viewBox="0 0 21 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.347 21.6938H8.24288C4.82838 21.6938 3.12113 21.6938 2.06056 20.6332C1 19.5727 1 17.8654 1 14.4509V10.3121C1 8.36069 1 7.386 1.60633 6.77967C2.21266 6.17334 3.18735 6.17334 5.13879 6.17334H13.4164C15.3678 6.17334 16.3425 6.17334 16.9488 6.77967C17.5552 7.386 17.5552 8.36069 17.5552 10.3121V12.3815" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13.4162 8.76023C13.4162 4.76009 11.5641 1 9.27746 1C6.99078 1 5.13867 4.76009 5.13867 8.76023M13.4162 18.5899H19.6244M16.5203 21.6939V15.4858" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+)
+
+const CheckSvg = () => (
+<svg  height="20" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.347 21.6933H8.24288C4.82838 21.6933 3.12113 21.6933 2.06056 20.6327C1 19.5722 1 17.8649 1 14.4504V10.3116C1 8.3602 1 7.38552 1.60633 6.77918C2.21266 6.17285 3.18735 6.17285 5.13879 6.17285H13.4164C15.3678 6.17285 16.3425 6.17285 16.9488 6.77918C17.5552 7.38552 17.5552 8.3602 17.5552 10.3116V12.381" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13.4162 8.76023C13.4162 4.76009 11.5641 1 9.27746 1C6.99078 1 5.13867 4.76009 5.13867 8.76023" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 18C13.6667 18.6667 14.2845 21.3578 15 21C16 20.5 17 18.5 19 16" stroke="black" stroke-width="2" stroke-linecap="round"/>
+</svg>
+
+)
+
 export default function ProductCard2({ product, accountType, onAddToCart }: Props) {
   const reviews = (product as any).reviews ?? []
   const reviewCount = reviews.length
@@ -495,7 +504,7 @@ export default function ProductCard2({ product, accountType, onAddToCart }: Prop
             </AnimatePresence>
 
             {hasDiscount && discountPercent && !isRupture && (
-              <div className="absolute top-2 left-2 w-10 h-9 flex items-center justify-center bg-[#E8642A] text-white text-[10px] font-bold rounded-xl z-10">
+              <div className="absolute top-2 left-2 w-11 h-5 flex items-center justify-center bg-[#E8642A] text-white text-[10px] font-bold rounded-xl z-10">
                 -{discountPercent}%
               </div>
             )}
@@ -548,19 +557,13 @@ export default function ProductCard2({ product, accountType, onAddToCart }: Prop
                 <motion.button
                   onClick={handleCart}
                   whileTap={!isRupture ? { scale: 0.88 } : {}}
-                  animate={{ backgroundColor: isRupture ? "#e5e5e5" : cartAdded ? "#295DA9" : "#E5E5E5" }}
+                  animate={{ backgroundColor: isRupture ? "#e5e5e5" : cartAdded ? "#295DA940" : "#E5E5E5" }}
                   transition={{ duration: 0.2 }}
                   className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
-                  style={{ color: cartAdded && !isRupture ? "white" : "#aaa" }}
+                  style={{ color: cartAdded && !isRupture ? "#295DA9" : "#aaa" }}
                   disabled={isRupture}
                 >
-                  {cartAdded && !isRupture ? (
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                      <polyline points="20,6 9,17 4,12" />
-                    </svg>
-                  ) : (
-                    <CartIcon />
-                  )}
+                  {cartAdded && !isRupture ? <CheckSvg /> : <CartSvg />}
                 </motion.button>
 
 

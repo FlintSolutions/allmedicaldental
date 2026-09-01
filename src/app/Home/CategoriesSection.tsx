@@ -106,7 +106,7 @@ export default function CategoriesSection({ categories }: Props) {
                             }}
                         >
                             <div className="flex items-center justify-between px-5 pt-3 pb-2">
-                                <span className="text-white font-bold text-3xl leading-tight line-clamp-2" style={{ minHeight: "2lh" }}>{cat.name}</span>
+                                <span className="text-white font-bold text-[24px] pt-3 leading-tight line-clamp-2" style={{ minHeight: "2lh" }}>{cat.name}</span>
                                 <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0">
                                     <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M29.1407 13.2368L17.8748 13.2368L17.8748 15.1801L27.4448 15.1801L13.0623 29.5626L14.4373 30.9376L28.8198 16.5551V26.1251L30.7632 26.1251L30.7632 14.8593C30.7603 14.4298 30.5885 14.0188 30.2848 13.7151C29.9811 13.4115 29.5701 13.2396 29.1407 13.2368Z" fill="#529BFF" />
@@ -124,7 +124,7 @@ export default function CategoriesSection({ categories }: Props) {
                             </div>
                             <div className="px-5 pb-4">
                                 {cat.description ? (
-                                    <p className="text-white/80 text-base leading-relaxed line-clamp-2">{cat.description}</p>
+                                    <p className="text-white/80 text-[18px] leading-relaxed line-clamp-2">{cat.description}</p>
                                 ) : (
                                     <p className="text-white/40 text-sm">Voir les produits</p>
                                 )}
@@ -161,8 +161,8 @@ export default function CategoriesSection({ categories }: Props) {
                                 background: color,
                             }}
                         >
-                            <div className="flex items-center justify-between px-4 pt-4 pb-2">
-                                <span className="text-white font-bold text-sm leading-tight line-clamp-2" style={{ minHeight: "2lh" }}>{cat.name}</span>
+                            <div className="flex items-center justify-between px-4 pt-3 pb-2">
+                                <span className="text-white font-bold text-[10px] pt-1 leading-tight line-clamp-2" style={{ minHeight: "2lh" }}>{cat.name}</span>
                                 <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center flex-shrink-0">
                                     <svg width="22" height="22" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M29.1407 13.2368L17.8748 13.2368L17.8748 15.1801L27.4448 15.1801L13.0623 29.5626L14.4373 30.9376L28.8198 16.5551V26.1251L30.7632 26.1251L30.7632 14.8593C30.7603 14.4298 30.5885 14.0188 30.2848 13.7151C29.9811 13.4115 29.5701 13.2396 29.1407 13.2368Z" fill="#529BFF" />
@@ -180,7 +180,7 @@ export default function CategoriesSection({ categories }: Props) {
                             </div>
                             <div className="px-4 pb-3">
                                 {cat.description ? (
-                                    <p className="text-white/80 text-xs leading-relaxed overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{cat.description}</p>
+                                    <p className="text-white/80 text-[8px] leading-relaxed overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{cat.description}</p>
                                 ) : (
                                     <p className="text-white/40 text-xs">Voir les produits</p>
                                 )}

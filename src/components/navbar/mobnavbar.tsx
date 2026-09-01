@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Home, Grid, ShoppingCart, Heart, User, X, Search,
-  FileText, ChevronRight, Star, Package, BookOpen
+  FileText, ChevronRight, Star, Package, Tag
 } from "lucide-react"
 import { NavCategory, NavUser, logoutAction } from "./navbar.actions"
 import { useAuth } from "@/context/AuthContext"
@@ -57,13 +57,13 @@ function CatItem({ cat, closeDrawer }: { cat: NavCategory; closeDrawer: () => vo
   return (
     <div className="rounded-xl overflow-hidden border border-gray-100">
       <div className="flex items-center">
-        <Link href={`/boutique?category=${cat.slug}`} onClick={closeDrawer} className="flex items-center gap-3 flex-1 px-3 py-3">
+        <Link href={`/product-category/${cat.slug}`} onClick={closeDrawer} className="flex items-center gap-3 flex-1 px-3 py-3">
           {cat.image && (
             <div className="w-9 h-9 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
               <img src={`${IMG_BASE}${cat.image}`} alt={cat.name} className="w-full h-full object-cover" />
             </div>
           )}
-          <span className="text-sm font-semibold text-gray-800">{cat.name}</span>
+          <span className="text-sm font-semibold text-gray-800 lowercase first-letter:capitalize">{cat.name}</span>
         </Link>
         {hasChildren && (
           <button onClick={() => setOpen(o => !o)} className="px-4 py-3 text-gray-400">
@@ -88,7 +88,7 @@ function CatItem({ cat, closeDrawer }: { cat: NavCategory; closeDrawer: () => vo
                       <img src={`${IMG_BASE}${child.image}`} alt={child.name} className="w-full h-full object-cover" />
                     </div>
                   )}
-                  {child.name}
+                  <span className="lowercase first-letter:capitalize">{child.name}</span>
                 </Link>
               ))}
             </div>
@@ -211,9 +211,13 @@ export default function MobNavbar({ user, categories, showPromo, showFlash }: Pr
         ? { label: "Devis", href: "/mesdevis", icon: FileText }
         : user
           ? { label: "Favoris", href: "/compte/favoris", icon: Heart }
-          : { label: "Blog", href: "/blog", icon: BookOpen },
+          : showFlash
+            ? { label: "Ventes flash", href: "/ventes-flash", icon: Star }
+            : showPromo
+              ? { label: "Promos", href: "/promotions", icon: Tag }
+              : null,
       { label: user ? "Compte" : "Connexion", href: user ? "/compte" : "/connexion", icon: User },
-    ]
+    ].filter(Boolean)
 
   const anyDrawer = activeDrawer !== null
 
@@ -432,7 +436,7 @@ export default function MobNavbar({ user, categories, showPromo, showFlash }: Pr
       </AnimatePresence>
 
       <nav className="fixed bottom-0 left-0 right-0 z-[60] lg:hidden bg-white border-t border-gray-100">
-        <div className="flex items-center justify-around px-1 py-2">
+        <div className="flex items-center px-1 py-2">
           {bottomLinks.map((item) => {
             const Icon = item.icon
             const isActive = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/")
@@ -441,7 +445,7 @@ export default function MobNavbar({ user, categories, showPromo, showFlash }: Pr
               <Link
                 key={item.label}
                 href={item.href}
-                className="flex flex-col items-center gap-0.5 px-2 py-1.5 min-w-[44px] relative"
+                className="flex flex-col items-center gap-0.5 py-1.5 flex-1 relative"
               >
                 <motion.div animate={{ color: isActive ? "#103D67" : "#9ca3af" }} transition={{ duration: 0.2 }} className="relative">
                   <Icon size={19} strokeWidth={isActive ? 2.2 : 1.6} />

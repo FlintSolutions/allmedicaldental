@@ -1,6 +1,6 @@
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center px-4 py-12">
+    <div className="py-50 bg-white flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm md:max-w-xl lg:max-w-2xl">
         {children}
       </div>
