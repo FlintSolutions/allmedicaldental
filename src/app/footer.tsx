@@ -211,7 +211,6 @@ export default async function Footer() {
                             title: "Aide",
                             links: [
                                 { href: "/contact", label: "Contact" },
-                                { href: "/livraison", label: "Livraison" },
                                 ...legalPages.map(p => ({ href: `/legals/${p.slug}`, label: p.title })),
                             ],
                         },

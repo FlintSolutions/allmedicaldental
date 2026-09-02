@@ -66,13 +66,12 @@ export default function Section7({ data }: Props) {
     <section className="w-[90%] mx-auto py-6 lg:py-10">
       <div className="relative w-full rounded-2xl overflow-hidden">
 
-        <div className="hidden lg:block" style={{ aspectRatio: "16 / 6", position: "relative" }}>
+        <div className="hidden lg:block" style={{ aspectRatio: "19 / 9", position: "relative" }}>
           {data.image ? (
             <img src={`${IMG_BASE}${data.image}`} alt="" className="w-full h-full object-cover block absolute inset-0" />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-[#164F7F] to-[#2579C8]" />
           )}
-
           <div className="absolute inset-0 z-10 flex flex-row">
             <div className="flex-[6]" />
             <div className="flex-[4] flex items-center justify-center p-8">
@@ -81,17 +80,17 @@ export default function Section7({ data }: Props) {
                   <div className="flex items-center gap-3">
                     {parts.map((p, i) => (
                       <div key={i} className="flex flex-col items-center justify-center w-20 h-20 rounded-xl bg-white shadow-lg">
-                        <span className="text-2xl font-black text-gray-900 leading-none">{p.value}</span>
-                        <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mt-0.5">{p.label}</span>
+                        <span className="text-[30px] font-semibold text-black leading-none">{p.value}</span>
+                        <span className="text-[12px] font-semibold text-black tracking-wider mt-0.5 capitalize">{p.label}</span>
                       </div>
                     ))}
                   </div>
                 )}
                 {data.title1 && (
-                  <p className="text-5xl lg:text-6xl font-black text-[#2579C8] leading-tight" style={{ maxWidth: "80%" , fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
+                  <p className="text-5xl lg:text-[48px] font-black text-[#2579C8] leading-tight" style={{ maxWidth: "80%", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
                 )}
                 {data.title2 && (
-                  <p className="text-5xl lg:text-4xl font-normal text-white leading-tight" style={{ maxWidth: "50%" }}>{data.title2}</p>
+                  <p className="text-5xl lg:text-[40px] font-normal text-white leading-tight" style={{ maxWidth: "70%" }}>{data.title2}</p>
                 )}
                 <Link
                   href={href}
@@ -105,38 +104,29 @@ export default function Section7({ data }: Props) {
           </div>
         </div>
 
-        {/* MOBILE */}
-        <div
-          className="flex lg:hidden flex-col rounded-2xl overflow-hidden relative"
-          style={{
-            aspectRatio: "1 / 1.5",
-            backgroundImage: mobileBg ? `url(${mobileBg})` : undefined,
-            backgroundColor: mobileBg ? undefined : undefined,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        >
-          {!mobileBg && (
+        <div className="flex lg:hidden rounded-2xl overflow-hidden relative" style={{ aspectRatio: "1 / 1.5" }}>
+          {mobileBg ? (
+            <img src={mobileBg} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-[#164F7F] to-[#2579C8]" />
           )}
-          {mobileBg && <div className="absolute inset-0 bg-black/40" />}
 
-          <div className="relative z-10 flex flex-col justify-end h-full gap-5 p-6">
+          <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col gap-4 px-6 pt-16 pb-7" style={{ background: "linear-gradient(to top, #103D67 60%, transparent 100%)" }}>
             {parts.length > 0 && (
-              <div className="flex items-center gap-3">
+              <div className="flex items-end gap-1 self-start px-4 py-3 rounded-2xl backdrop-blur-md" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)" }}>
                 {parts.map((p, i) => (
-                  <div key={i} className="flex flex-col items-center justify-center w-16 h-16 rounded-xl bg-white shadow-lg">
-                    <span className="text-xl font-black text-gray-900 leading-none">{p.value}</span>
-                    <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mt-0.5">{p.label}</span>
+                  <div key={i} className="flex items-end gap-0.5">
+                    <span className="text-2xl font-black text-white tabular-nums leading-none">{p.value}</span>
+                    <span className="text-[10px] text-white/60 mb-0.5 mr-2">{p.label}</span>
                   </div>
                 ))}
               </div>
             )}
             {data.title1 && (
-              <p className="text-3xl font-black text-[#7EC8FF] leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
+              <p className="text-2xl font-black text-white leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
             )}
             {data.title2 && (
-              <p className="text-2xl font-normal text-white leading-tight">{data.title2}</p>
+              <p className="text-sm font-normal text-white/70 leading-relaxed">{data.title2}</p>
             )}
             <Link
               href={href}

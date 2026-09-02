@@ -5,7 +5,7 @@ import Link from "next/link"
 import type { HomeCategory } from "./actions"
 
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
-const COLORS = ["#3E6678", "#1A3A5C", "#164F7F", "#347DB9"]
+const COLORS = ["#3E6678", "#4A8FAE", "#164F7F", "#347DB9"]
 
 type Props = { categories: HomeCategory[] }
 
@@ -68,9 +68,9 @@ export default function CategoriesSection({ categories }: Props) {
     return (
         <section className="w-full py-14 lg:py-20 bg-white overflow-hidden">
             <div className="w-[90%] mx-auto mb-6 lg:mb-8">
-                <p className="text-xs font-bold text-[#2579C8] uppercase tracking-widest mb-3">Nos rayons</p>
+                <p className="font-bold text-[#2579C8] uppercase tracking-widest mb-3" style={{ fontSize: "14px" }}>Nos rayons</p>
                 <div className="flex items-center justify-between">
-                    <h2 className="font-headline text-3xl lg:text-5xl font-black text-gray-900">Parcourir par catégorie</h2>
+                    <h2 className="font-headline font-black text-gray-900" style={{ fontSize: "38px" }}>Parcourir par catégorie</h2>
                     <div className="hidden lg:flex items-center gap-2">
                         <CircleArrow dir="left" disabled={atStart} onClick={() => scroll("left")} />
                         <CircleArrow dir="right" disabled={atEnd} onClick={() => scroll("right")} />
@@ -106,10 +106,10 @@ export default function CategoriesSection({ categories }: Props) {
                             }}
                         >
                             <div className="flex items-center justify-between px-5 pt-3 pb-2">
-                                <span className="text-white font-bold text-[22px] pt-3 leading-tight line-clamp-2" style={{ minHeight: "2lh" }}>{cat.name}</span>
+                                <span className="text-white font-bold pt-3 leading-tight line-clamp-2" style={{ fontSize: "18px", minHeight: "2lh" }}>{cat.name}</span>
                                 <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0">
                                     <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M29.1407 13.2368L17.8748 13.2368L17.8748 15.1801L27.4448 15.1801L13.0623 29.5626L14.4373 30.9376L28.8198 16.5551V26.1251L30.7632 26.1251L30.7632 14.8593C30.7603 14.4298 30.5885 14.0188 30.2848 13.7151C29.9811 13.4115 29.5701 13.2396 29.1407 13.2368Z" fill="#529BFF" />
+                                        <path d="M29.1407 13.2368L17.8748 13.2368L17.8748 15.1801L27.4448 15.1801L13.0623 29.5626L14.4373 30.9376L28.8198 16.5551V26.1251L30.7632 26.1251L30.7632 14.8593C30.7603 14.4298 30.5885 14.0188 30.2848 13.7151C29.9811 13.4115 29.5701 13.2396 29.1407 13.2368Z" fill={color} />
                                     </svg>
                                 </div>
                             </div>
@@ -124,9 +124,9 @@ export default function CategoriesSection({ categories }: Props) {
                             </div>
                             <div className="px-5 pb-4">
                                 {cat.description ? (
-                                    <p className="text-white text-[18px] leading-relaxed line-clamp-2">{cat.description}</p>
+                                    <p className="text-white leading-relaxed line-clamp-2" style={{ fontSize: "16px" }}>{cat.description}</p>
                                 ) : (
-                                    <p className="text-white text-[18px]">Voir les produits</p>
+                                    <p className="text-white" style={{ fontSize: "16px" }}></p>
                                 )}
                             </div>
                         </Link>
@@ -162,10 +162,10 @@ export default function CategoriesSection({ categories }: Props) {
                             }}
                         >
                             <div className="flex items-center justify-between px-4 pt-3 pb-2">
-                                <span className="text-white font-bold text-[10px] pt-1 leading-tight line-clamp-2" style={{ minHeight: "2lh" }}>{cat.name}</span>
+                                <span className="text-white font-bold text-[14px] pt-1 leading-tight line-clamp-2" style={{ minHeight: "2lh" }}>{cat.name}</span>
                                 <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center flex-shrink-0">
                                     <svg width="22" height="22" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M29.1407 13.2368L17.8748 13.2368L17.8748 15.1801L27.4448 15.1801L13.0623 29.5626L14.4373 30.9376L28.8198 16.5551V26.1251L30.7632 26.1251L30.7632 14.8593C30.7603 14.4298 30.5885 14.0188 30.2848 13.7151C29.9811 13.4115 29.5701 13.2396 29.1407 13.2368Z" fill="#529BFF" />
+                                        <path d="M29.1407 13.2368L17.8748 13.2368L17.8748 15.1801L27.4448 15.1801L13.0623 29.5626L14.4373 30.9376L28.8198 16.5551V26.1251L30.7632 26.1251L30.7632 14.8593C30.7603 14.4298 30.5885 14.0188 30.2848 13.7151C29.9811 13.4115 29.5701 13.2396 29.1407 13.2368Z" fill={color} />
                                     </svg>
                                 </div>
                             </div>
@@ -180,9 +180,9 @@ export default function CategoriesSection({ categories }: Props) {
                             </div>
                             <div className="px-4 pb-3">
                                 {cat.description ? (
-                                    <p className="text-white/80 text-[8px] leading-relaxed overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{cat.description}</p>
+                                    <p className="text-white/80 text-[11px] leading-relaxed overflow-hidden" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{cat.description}</p>
                                 ) : (
-                                    <p className="text-white/40 text-xs">Voir les produits</p>
+                                    <p className="text-white/40 text-[11px]"></p>
                                 )}
                             </div>
                         </Link>

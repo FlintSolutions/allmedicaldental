@@ -91,7 +91,7 @@ export default function HeroSection({ slides }: Props) {
                             className="w-full h-full object-cover"
                         />
                     </picture>
-                    <div className="absolute inset-0 bg-black/35" />
+                    {/* <div className="absolute inset-0 bg-black/35" /> */}
                 </motion.div>
             </AnimatePresence>
 
@@ -104,18 +104,18 @@ export default function HeroSection({ slides }: Props) {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -28 }}
                             transition={{ duration: 0.45, ease: "easeOut" }}
-                            className="flex flex-col gap-6 w-full lg:w-[33%] items-start break-words min-w-0 [word-break:break-word]"
+                            className="flex flex-col gap-6 w-full lg:w-[33%] -mt-8 items-start break-words min-w-0 [word-break:break-word]"
                         >
                             {slide.header && (
                                 <div
-                                    className="text-5xl lg:text-7xl font-black leading-tight text-white"
+                                    className="text-[52px] lg:mb-3 mb-0 font-black leading-tight text-white"
                                     style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}
                                     dangerouslySetInnerHTML={{ __html: slide.header }}
                                 />
                             )}
                             {slide.description && (
                                 <div
-                                    className="text-lg lg:text-xl opacity-90 leading-relaxed text-white"
+                                    className="text-[18px] mb-0 lg:mb-6 opacity-90 leading-relaxed text-white lg:max-w-none max-w-[60%]"
                                     dangerouslySetInnerHTML={{ __html: slide.description }}
                                 />
                             )}
@@ -123,14 +123,14 @@ export default function HeroSection({ slides }: Props) {
                                 slide.buttonHref ? (
                                     <Link
                                         href={slide.buttonHref}
-                                        className="self-start px-8 py-4 rounded-lg text-lg lg:text-base font-bold"
+                                        className="self-start px-8 py-4 rounded-lg text-[14px] font-bold"
                                         style={{ background: slide.buttonColor ?? "#ffffff", color: slide.buttonLabelColor ?? "#000000" }}
                                     >
                                         {slide.buttonLabel}
                                     </Link>
                                 ) : (
                                     <span
-                                        className="self-start px-8 py-4 rounded-lg text-lg lg:text-base font-bold"
+                                        className="self-start px-8 py-4 rounded-lg text-[14px] font-bold"
                                         style={{ background: slide.buttonColor ?? "#ffffff", color: slide.buttonLabelColor ?? "#000000" }}
                                     >
                                         {slide.buttonLabel}
@@ -156,7 +156,7 @@ export default function HeroSection({ slides }: Props) {
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
                                     transition={{ duration: 0.45, ease: "easeOut" }}
-                                    style={{ height: "40vh", width: "auto", flexShrink: 0 }}
+                                    style={{ height: "50vh", width: "auto", flexShrink: 0 }}
                                     viewBox="0 0 447 353"
                                     fill="none"
                                     xmlns="http://www.w3.org/2000/svg"
@@ -172,13 +172,13 @@ export default function HeroSection({ slides }: Props) {
 
                                 <div
                                     className="grid grid-cols-3 gap-3 flex-shrink-0"
-                                    style={{ height: "60vh" }}
+                                    style={{ height: "72vh" }}
                                     onMouseEnter={() => setPaused(true)}
                                     onMouseLeave={() => { setGroupHovered(false); setPaused(false) }}
                                 >
                                     {slide.products.slice(0, 9).map((sp) => {
                                         const img = sp.product.images.find(x => x.isPrimary) ?? sp.product.images[0]
-                                        const cellSize = "calc((60vh - 24px) / 3)"
+                                        const cellSize = "calc((72vh - 24px) / 3)"
                                         return (
                                             <Link
                                                 key={sp.id}
@@ -204,7 +204,7 @@ export default function HeroSection({ slides }: Props) {
                                         )
                                     })}
                                     {Array.from({ length: Math.max(0, 9 - slide.products.length) }).map((_, i) => {
-                                        const cellSize = "calc((60vh - 24px) / 3)"
+                                        const cellSize = "calc((72vh - 24px) / 3)"
                                         return (
                                             <div
                                                 key={`empty-${i}`}

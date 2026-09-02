@@ -76,8 +76,8 @@ export default function Section4({ data }: Props) {
       <div className="w-[90%] mx-auto mb-6 lg:mb-8">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
-            <p className="text-xs font-bold text-[#2579C8] uppercase tracking-widest">Nos produits</p>
-            <h2 className="text-3xl lg:text-5xl font-black text-gray-900" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.category.name}</h2>
+            {/* <p className="text-xs font-bold text-[#2579C8] uppercase tracking-widest">Nos produits</p> */}
+            <h2 className="text-3xl lg:text-[38px] font-black text-gray-900" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.category.name}</h2>
           </div>
           <div className="hidden lg:flex items-center gap-2">
             <CircleArrow dir="left" disabled={atStart} onClick={() => scrollDesktop("left")} />

@@ -24,7 +24,7 @@ function FeaturedCard({ product, height }: { product: Section3Product; height?: 
   return (
     <Link href={`/boutique/${product.slug}`} className="block" style={{ height: height ? `${height}px` : "100%" }}>
       <div
-        className="relative rounded-2xl overflow-hidden flex flex-col"
+        className="relative rounded-2xl overflow-hidden flex flex-col p-3"
         style={{
           height: "100%",
           backgroundImage: `url(/section3card.png)`,
@@ -34,14 +34,15 @@ function FeaturedCard({ product, height }: { product: Section3Product; height?: 
       >
         <div className="relative z-10 flex flex-col p-4 gap-2 flex-shrink-0">
           {hasDiscount && (
-            <span className="self-start px-2 py-0.5 rounded-xl bg-[#E8642A] text-white text-[10px] font-bold">
-              -{variant.discountParticulier}%
+            <span className="self-start px-2 py-0.5 rounded-xl text-white text-[13px] " style={{ background: "rgba(255,255,255,0.33)" }}>
+              -{variant.discountParticulier} %
             </span>
           )}
-          <p className="text-white font-black text-base leading-tight line-clamp-2">{product.title}</p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-white text-lg font-black">{price} MAD</span>
-            {original && <span className="text-white/60 text-xs line-through">{original} MAD</span>}
+          <p className="text-white font-black leading-tight line-clamp-2" style={{ fontSize: "24px" }}>{product.title}</p>
+          <div className="flex items-end gap-1">
+            <span className="text-white font-black" style={{ fontSize: "20px" }}>{price}</span>
+            <span className="text-white/60 font-light text-xs mb-0.5">MAD</span>
+            {original && <span className="text-white/50 text-xs line-through ml-1 mb-0.5">{original} MAD</span>}
           </div>
         </div>
         <div className="relative z-10 flex-1 mx-4 mb-4 rounded-xl overflow-hidden">
@@ -142,14 +143,11 @@ export default function Section3({ data }: Props) {
   const goLeft = () => scrollTo(currentIndex - 1)
   const goRight = () => scrollTo(currentIndex + 1)
 
-  const firstRegularIndex = carouselItems.findIndex(x => x.type === "regular")
-  const hasNoRegular = firstRegularIndex === -1
-
   return (
     <section className="w-full py-14 lg:py-20 bg-white overflow-hidden">
 
       <div className="hidden lg:flex flex-col gap-4 w-[90%] mx-auto">
-        <h2 className="text-3xl lg:text-5xl font-black text-gray-900" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>Meilleures ventes</h2>
+        <h2 className="font-black text-gray-900" style={{ fontSize: "38px", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>Meilleures ventes</h2>
 
         <div
           ref={bottomRowRef}
@@ -185,9 +183,9 @@ export default function Section3({ data }: Props) {
                 style={{ backgroundColor: "#F8F8F8", height: rowHeight }}
               >
                 <div className="flex flex-col justify-center gap-5 p-8" style={{ width: "50%" }}>
-                  <h3 className="text-5xl max-w-[100%] font-black text-gray-900 leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
+                  <h3 className="font-black text-gray-900 leading-tight max-w-[100%]" style={{ fontSize: "32px", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
                   {data.description && (
-                    <p className="text-xl max-w-[80%] text-gray-500 leading-relaxed">{data.description}</p>
+                    <p className="max-w-[80%] text-gray-500 leading-relaxed" style={{ fontSize: "16px" }}>{data.description}</p>
                   )}
                   {data.buttonHref && (
                     <Link href={data.buttonHref} className="self-start flex items-center gap-2 px-5 py-3 rounded-full bg-[#2579C8] text-white text-sm font-bold hover:bg-[#1a6ab8] transition-colors">

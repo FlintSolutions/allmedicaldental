@@ -19,14 +19,14 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
       <div className="flex items-center gap-0.5">
         {[1, 2, 3, 4, 5].map(star => (
           <svg key={star} width="13" height="13" viewBox="0 0 24 24"
-            fill={star <= rating ? "white" : "none"}
-            stroke={star <= rating ? "white" : "rgba(255,255,255,0.4)"}
+            fill={star <= rating ? "#2579C8" : "none"}
+            stroke={star <= rating ? "#2579C8" : "rgba(0,0,0,0.2)"}
             strokeWidth="1.5">
             <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
           </svg>
         ))}
       </div>
-      <span className="text-xs text-white/60">({count})</span>
+      <span className="text-xs text-black/50">({count})</span>
     </div>
   )
 }
@@ -136,24 +136,23 @@ function ProductCard5Desktop({ product, index }: { product: Section3Product; ind
       <div
         className="rounded-2xl overflow-hidden flex flex-row"
         style={{
-          background: "rgba(255,255,255,0.12)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          border: "1px solid rgba(255,255,255,0.25)",
+          background: "#DFECF3",
+          border: "1px solid rgba(0,0,0,0.06)",
           height: 240,
         }}
       >
         <div className="flex flex-col justify-center gap-3 p-6 min-w-0" style={{ flex: "1 1 0", overflow: "hidden" }}>
           {hasDiscount && (
-            <span className="self-start px-2.5 py-1 rounded-lg bg-[#E8642A] text-white text-xs font-bold">
+            <span className="self-start px-2.5 py-1 rounded-full bg-[#E8642A] text-white text-xs font-bold">
               -{discountPercentRaw}%
             </span>
           )}
-          <p className="text-white font-black text-xl leading-tight line-clamp-2">{product.title}</p>
-          <div className="flex items-center gap-3">
-            <span className="text-white text-2xl font-black">{price} MAD</span>
-            <StarRating rating={rating} count={reviewCount} />
+          <p className="text-black font-black leading-tight line-clamp-2" style={{ fontSize: "24px", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{product.title}</p>
+          <div className="flex items-end gap-1">
+            <span className="text-black font-black" style={{ fontSize: "20px" }}>{price}</span>
+            <span className="text-black/50 font-light text-xs mb-0.5">MAD</span>
           </div>
+          <StarRating rating={rating} count={reviewCount} />
           <button
             onClick={handleCart}
             disabled={isRupture}
@@ -181,8 +180,8 @@ function ProductCard5Desktop({ product, index }: { product: Section3Product; ind
           {imageUrl ? (
             <img src={imageUrl} alt={product.title} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-white/10">
-              <span className="text-white/30 text-3xl font-black">{product.title[0]}</span>
+            <div className="w-full h-full flex items-center justify-center bg-black/5">
+              <span className="text-black/20 text-3xl font-black">{product.title[0]}</span>
             </div>
           )}
         </Link>
@@ -254,25 +253,24 @@ function ProductCard5Mobile({ product }: { product: Section3Product }) {
     <div
       className="rounded-2xl overflow-hidden flex flex-row flex-shrink-0"
       style={{
-        background: "rgba(255,255,255,0.12)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        border: "1px solid rgba(255,255,255,0.25)",
+        background: "#DFECF3",
+        border: "1px solid rgba(0,0,0,0.06)",
         width: "90vw",
         height: 220,
       }}
     >
       <div className="flex flex-col justify-center gap-2.5 p-4 min-w-0" style={{ flex: "1 1 0", overflow: "hidden" }}>
         {hasDiscount && (
-          <span className="self-start px-2 py-0.5 rounded-lg bg-[#E8642A] text-white text-[10px] font-bold">
+          <span className="self-start px-2 py-0.5 rounded-full bg-[#E8642A] text-white text-[10px] font-bold">
             -{discountPercentRaw}%
           </span>
         )}
-        <p className="text-white font-black text-base leading-snug line-clamp-2">{product.title}</p>
-        <div className="flex flex-col gap-1">
-          <span className="text-white text-lg font-black">{price} MAD</span>
-          <StarRating rating={rating} count={reviewCount} />
+        <p className="text-black font-black leading-snug line-clamp-2" style={{ fontSize: "24px", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{product.title}</p>
+        <div className="flex items-end gap-1">
+          <span className="text-black font-black" style={{ fontSize: "20px" }}>{price}</span>
+          <span className="text-black/50 font-light text-xs mb-0.5">MAD</span>
         </div>
+        <StarRating rating={rating} count={reviewCount} />
         <button
           onClick={handleCart}
           disabled={isRupture}
@@ -300,8 +298,8 @@ function ProductCard5Mobile({ product }: { product: Section3Product }) {
         {imageUrl ? (
           <img src={imageUrl} alt={product.title} className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-white/10">
-            <span className="text-white/30 text-2xl font-black">{product.title[0]}</span>
+          <div className="w-full h-full flex items-center justify-center bg-black/5">
+            <span className="text-black/20 text-2xl font-black">{product.title[0]}</span>
           </div>
         )}
       </Link>
