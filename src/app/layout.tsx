@@ -9,6 +9,7 @@ import Footer from "./footer"
 import { getFooterSettings } from "./footer.actions"
 import AddToCartToast from "@/components/toast/AddToCart"
 import { getShippingThreshold } from "@/app/checkout/actions"
+import RouteLoader from "@/components/RouteLoader"
 
 const BASE_URL = process.env.FRONTEND_URL!
 
@@ -146,21 +147,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="apple-touch-icon" href="/favicon.png" />
         <style suppressHydrationWarning dangerouslySetInnerHTML={{
           __html: `
-      #page-loader {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        background: #ffffff;
-        z-index: 99999999;
-        pointer-events: none;
-        animation: loaderFadeOut 0.5s ease-out 1s forwards;
-      }
-      @keyframes loaderFadeOut {
-        from { opacity: 1; }
-        to { opacity: 0; visibility: hidden; }
-      }
-    `
+        #page-loader {
+          position: fixed;
+          inset: 0;
+          width: 100vw;
+          height: 100vh;
+          background: #ffffff;
+          z-index: 99999999;
+          pointer-events: none;
+          animation: loaderFadeOut 0.5s ease-out 1s forwards;
+        }
+        @keyframes loaderFadeOut {
+          from { opacity: 1; }
+          to { opacity: 0; visibility: hidden; }
+        }
+      `
         }} />
       </head>
       <body className="min-h-screen" style={{ backgroundColor: "#ffffff" }} suppressHydrationWarning>
@@ -181,17 +182,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               strategy="afterInteractive"
               dangerouslySetInnerHTML={{
                 __html: `
-                  !function(f,b,e,v,n,t,s)
-                  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                  n.queue=[];t=b.createElement(e);t.async=!0;
-                  t.src=v;s=b.getElementsByTagName(e)[0];
-                  s.parentNode.insertBefore(t,s)}(window, document,'script',
-                  'https://connect.facebook.net/en_US/fbevents.js');
-                  fbq('init', '${pixelId}');
-                  fbq('track', 'PageView');
-                `,
+                    !function(f,b,e,v,n,t,s)
+                    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                    n.queue=[];t=b.createElement(e);t.async=!0;
+                    t.src=v;s=b.getElementsByTagName(e)[0];
+                    s.parentNode.insertBefore(t,s)}(window, document,'script',
+                    'https://connect.facebook.net/en_US/fbevents.js');
+                    fbq('init', '${pixelId}');
+                    fbq('track', 'PageView');
+                  `,
               }}
             />
             <noscript>
@@ -209,6 +210,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
+              <RouteLoader />
               <NavbarWrapper shippingThreshold={shippingThreshold} />
               <AddToCartToast />
               {children}
