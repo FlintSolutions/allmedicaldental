@@ -68,9 +68,9 @@ export default function CategoriesSection({ categories }: Props) {
     return (
         <section className="w-full py-14 lg:py-20 bg-white overflow-hidden">
             <div className="w-[90%] mx-auto mb-6 lg:mb-8">
-                <p className="font-bold text-[#2579C8] uppercase tracking-widest mb-3" style={{ fontSize: "14px" }}>Nos rayons</p>
+                <p className="font-bold text-[#2579C8] uppercase tracking-widest mb-3" style={{ fontSize: "clamp(11px, 0.8vw, 16px)" }}>Nos rayons</p>
                 <div className="flex items-center justify-between">
-                    <h2 className="font-headline font-black text-gray-900" style={{ fontSize: "38px" }}>Parcourir par catégorie</h2>
+                    <h2 className="font-headline font-black text-gray-900" style={{ fontSize: "clamp(28px, 2.5vw, 52px)" }}>Parcourir par catégorie</h2>
                     <div className="hidden lg:flex items-center gap-2">
                         <CircleArrow dir="left" disabled={atStart} onClick={() => scroll("left")} />
                         <CircleArrow dir="right" disabled={atEnd} onClick={() => scroll("right")} />
@@ -86,6 +86,7 @@ export default function CategoriesSection({ categories }: Props) {
                     scrollbarWidth: "none",
                     msOverflowStyle: "none",
                     WebkitOverflowScrolling: "touch" as React.CSSProperties["WebkitOverflowScrolling"],
+                    gap: "1vw",
                 }}
             >
                 {categories.map((cat, i) => {
@@ -95,18 +96,18 @@ export default function CategoriesSection({ categories }: Props) {
                     return (
                         <Link
                             key={cat.id}
-                            href={`/boutique?category=${cat.slug}`}
+                            href={`/product-category/${cat.slug}`}
                             className="flex-shrink-0 flex flex-col rounded-2xl overflow-hidden"
                             style={{
-                                width: "calc((100vw - 5vw - 0.25 * (100vw / 4.25)) / 4)",
+                                width: "calc((100vw - 10vw - 3 * 1vw) / 4)",
                                 aspectRatio: "1 / 1.16",
-                                marginLeft: isFirst ? "5vw" : "0.5vw",
+                                marginLeft: isFirst ? "5vw" : "0",
                                 marginRight: isLast ? "5vw" : "0",
                                 background: color,
                             }}
                         >
                             <div className="flex items-center justify-between px-5 pt-3 pb-2">
-                                <span className="text-white font-bold pt-3 leading-tight line-clamp-2" style={{ fontSize: "18px", minHeight: "2lh" }}>{cat.name}</span>
+                                <span className="text-white font-bold pt-3 leading-tight line-clamp-2" style={{ fontSize: "clamp(14px, 1.2vw, 22px)", minHeight: "2lh" }}>{cat.name}</span>
                                 <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0">
                                     <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M29.1407 13.2368L17.8748 13.2368L17.8748 15.1801L27.4448 15.1801L13.0623 29.5626L14.4373 30.9376L28.8198 16.5551V26.1251L30.7632 26.1251L30.7632 14.8593C30.7603 14.4298 30.5885 14.0188 30.2848 13.7151C29.9811 13.4115 29.5701 13.2396 29.1407 13.2368Z" fill={color} />
@@ -124,9 +125,9 @@ export default function CategoriesSection({ categories }: Props) {
                             </div>
                             <div className="px-5 pb-4">
                                 {cat.description ? (
-                                    <p className="text-white leading-relaxed line-clamp-2" style={{ fontSize: "16px" }}>{cat.description}</p>
+                                    <p className="text-white leading-relaxed line-clamp-2" style={{ fontSize: "clamp(12px, 1vw, 18px)" }}>{cat.description}</p>
                                 ) : (
-                                    <p className="text-white" style={{ fontSize: "16px" }}></p>
+                                    <p className="text-white" style={{ fontSize: "clamp(12px, 1vw, 18px)" }}></p>
                                 )}
                             </div>
                         </Link>
@@ -151,7 +152,7 @@ export default function CategoriesSection({ categories }: Props) {
                     return (
                         <Link
                             key={cat.id}
-                            href={`/boutique?category=${cat.slug}`}
+                            href={`/product-category/${cat.slug}`}
                             className="flex-shrink-0 flex flex-col rounded-2xl overflow-hidden"
                             style={{
                                 width: "calc((100vw - 5vw) / 2.25)",

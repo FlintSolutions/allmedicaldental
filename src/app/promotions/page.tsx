@@ -60,7 +60,7 @@ export default async function PromotionsPage() {
   }
   return (
     <Suspense>
-      <PromotionsContent initialData={data} />
+      <PromotionsContent initialData={data} initialCategoryId={null} />
     </Suspense>
   )
 }

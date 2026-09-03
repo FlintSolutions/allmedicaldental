@@ -38,9 +38,9 @@ function FeaturedCard({ product, height }: { product: Section3Product; height?: 
               -{variant.discountParticulier} %
             </span>
           )}
-          <p className="text-white font-black leading-tight line-clamp-2" style={{ fontSize: "24px" }}>{product.title}</p>
+          <p className="text-white font-black leading-tight line-clamp-2" style={{ fontSize: "clamp(16px, 1.5vw, 28px)" }}>{product.title}</p>
           <div className="flex items-end gap-1">
-            <span className="text-white font-black" style={{ fontSize: "20px" }}>{price}</span>
+            <span className="text-white font-black" style={{ fontSize: "clamp(14px, 1.2vw, 24px)" }}>{price}</span>
             <span className="text-white/60 font-light text-xs mb-0.5">MAD</span>
             {original && <span className="text-white/50 text-xs line-through ml-1 mb-0.5">{original} MAD</span>}
           </div>
@@ -144,10 +144,10 @@ export default function Section3({ data }: Props) {
   const goRight = () => scrollTo(currentIndex + 1)
 
   return (
-    <section className="w-full py-14 lg:py-20 bg-white overflow-hidden">
+    <section className="w-full pb-14 lg:pb-20 bg-white overflow-hidden">
 
       <div className="hidden lg:flex flex-col gap-4 w-[90%] mx-auto">
-        <h2 className="font-black text-gray-900" style={{ fontSize: "38px", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>Meilleures ventes</h2>
+        <h2 className="font-black text-gray-900" style={{ fontSize: "clamp(28px, 2.5vw, 52px)", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>Meilleures ventes</h2>
 
         <div
           ref={bottomRowRef}
@@ -183,12 +183,12 @@ export default function Section3({ data }: Props) {
                 style={{ backgroundColor: "#F8F8F8", height: rowHeight }}
               >
                 <div className="flex flex-col justify-center gap-5 p-8" style={{ width: "50%" }}>
-                  <h3 className="font-black text-gray-900 leading-tight max-w-[100%]" style={{ fontSize: "32px", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
+                  <h3 className="font-black text-gray-900 leading-tight max-w-[100%]" style={{ fontSize: "clamp(22px, 2vw, 42px)", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.header}</h3>
                   {data.description && (
-                    <p className="max-w-[80%] text-gray-500 leading-relaxed" style={{ fontSize: "16px" }}>{data.description}</p>
+                    <p className="max-w-[80%] text-gray-500 leading-relaxed" style={{ fontSize: "clamp(13px, 1vw, 20px)" }}>{data.description}</p>
                   )}
                   {data.buttonHref && (
-                    <Link href={data.buttonHref} className="self-start flex items-center gap-2 px-5 py-3 rounded-full bg-[#2579C8] text-white text-sm font-bold hover:bg-[#1a6ab8] transition-colors">
+                    <Link href={data.buttonHref} className="self-start flex items-center gap-2 px-5 py-3 rounded-full bg-[#2579C8] text-white font-bold hover:bg-[#1a6ab8] transition-colors" style={{ fontSize: "clamp(11px, 0.85vw, 16px)" }}>
                       Tout voir
                       <CartSvg />
                     </Link>

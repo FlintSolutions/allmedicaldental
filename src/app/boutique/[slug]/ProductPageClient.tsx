@@ -151,8 +151,8 @@ function RelatedCarousel({ product, accountType }: { product: Product; accountTy
       <div className="w-[90%] mx-auto mb-6 lg:mb-8">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
-            <p className="text-xs font-bold text-[#295DA9] uppercase tracking-widest">Vous aimerez aussi</p>
-            <h2 className="text-2xl lg:text-3xl font-black text-gray-900">{product.category.name}</h2>
+            <p className="font-bold text-[#295DA9] uppercase tracking-widest" style={{ fontSize: "clamp(11px, 0.8vw, 16px)" }}>Vous aimerez aussi</p>
+            <h2 className="font-black text-gray-900" style={{ fontSize: "clamp(22px, 2.5vw, 52px)" }}>{product.category.name}</h2>
           </div>
           <div className="hidden lg:flex items-center gap-2">
             <CircleArrow dir="left" disabled={atStart || loading} onClick={() => scroll("left")} />
@@ -433,7 +433,7 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
             </div>
           </div>
 
-          <div className="w-1/2 sticky top-24 flex flex-col gap-4">
+          <div className="w-1/2 sticky top-28 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <StarRating rating={Math.round(avgRating)} count={reviews.length} />
               <StockBadge stock={selectedVariant.stock} isRupture={isRupture} />

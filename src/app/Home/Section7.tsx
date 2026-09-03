@@ -79,22 +79,60 @@ export default function Section7({ data }: Props) {
                 {parts.length > 0 && (
                   <div className="flex items-center gap-3">
                     {parts.map((p, i) => (
-                      <div key={i} className="flex flex-col items-center justify-center w-20 h-20 rounded-xl bg-white shadow-lg">
-                        <span className="text-[30px] font-semibold text-black leading-none">{p.value}</span>
-                        <span className="text-[12px] font-semibold text-black tracking-wider mt-0.5 capitalize">{p.label}</span>
+                      <div
+                        key={i}
+                        className="flex flex-col items-center justify-center rounded-xl bg-white shadow-lg"
+                        style={{
+                          width: "clamp(56px, 5vw, 90px)",
+                          height: "clamp(56px, 5vw, 90px)",
+                        }}
+                      >
+                        <span
+                          className="font-semibold text-black leading-none"
+                          style={{ fontSize: "clamp(18px, 1.8vw, 32px)" }}
+                        >
+                          {p.value}
+                        </span>
+                        <span
+                          className="font-semibold text-black tracking-wider mt-0.5 capitalize"
+                          style={{ fontSize: "clamp(9px, 0.7vw, 13px)" }}
+                        >
+                          {p.label}
+                        </span>
                       </div>
                     ))}
                   </div>
                 )}
                 {data.title1 && (
-                  <p className="text-5xl lg:text-[48px] font-black text-[#2579C8] leading-tight" style={{ maxWidth: "80%", fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
+                  <p
+                    className="font-black text-[#2579C8] leading-tight"
+                    style={{
+                      maxWidth: "80%",
+                      fontFamily: "MozillaHeadline, Arial, sans-serif",
+                      fontSize: "clamp(28px, 3.2vw, 58px)",
+                    }}
+                  >
+                    {data.title1}
+                  </p>
                 )}
                 {data.title2 && (
-                  <p className="text-5xl lg:text-[40px] font-normal text-white leading-tight" style={{ maxWidth: "70%" }}>{data.title2}</p>
+                  <p
+                    className="font-normal text-white leading-tight"
+                    style={{
+                      maxWidth: "70%",
+                      fontSize: "clamp(20px, 2.5vw, 44px)",
+                    }}
+                  >
+                    {data.title2}
+                  </p>
                 )}
                 <Link
                   href={href}
-                  className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#2579C8] text-white text-sm font-bold hover:bg-[#1a6ab8] transition-colors"
+                  className="flex items-center gap-2 rounded-full bg-[#2579C8] text-white font-bold hover:bg-[#1a6ab8] transition-colors"
+                  style={{
+                    fontSize: "clamp(11px, 0.85vw, 16px)",
+                    padding: "clamp(8px, 0.7vw, 14px) clamp(16px, 1.4vw, 28px)",
+                  }}
                 >
                   Voir nos offres
                   <CartSvg />
@@ -110,7 +148,6 @@ export default function Section7({ data }: Props) {
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-[#164F7F] to-[#2579C8]" />
           )}
-
           <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col gap-4 px-6 pt-16 pb-7" style={{ background: "linear-gradient(to top, #103D67 60%, transparent 100%)" }}>
             {parts.length > 0 && (
               <div className="flex items-end gap-1 self-start px-4 py-3 rounded-2xl backdrop-blur-md" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)" }}>

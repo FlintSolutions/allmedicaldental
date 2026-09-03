@@ -141,26 +141,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="fr">
-      <head>
+      <head suppressHydrationWarning>
         <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
-        <style dangerouslySetInnerHTML={{
+        <style suppressHydrationWarning dangerouslySetInnerHTML={{
           __html: `
-            #page-loader {
-              position: fixed;
-              inset: 0;
-              width: 100vw;
-              height: 100vh;
-              background: #ffffff;
-              z-index: 99999999;
-              pointer-events: none;
-              animation: loaderFadeOut 0.5s ease-out 1s forwards;
-            }
-            @keyframes loaderFadeOut {
-              from { opacity: 1; }
-              to { opacity: 0; visibility: hidden; }
-            }
-          `
+      #page-loader {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #ffffff;
+        z-index: 99999999;
+        pointer-events: none;
+        animation: loaderFadeOut 0.5s ease-out 1s forwards;
+      }
+      @keyframes loaderFadeOut {
+        from { opacity: 1; }
+        to { opacity: 0; visibility: hidden; }
+      }
+    `
         }} />
       </head>
       <body className="min-h-screen" style={{ backgroundColor: "#ffffff" }} suppressHydrationWarning>

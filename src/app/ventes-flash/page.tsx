@@ -60,7 +60,7 @@ export default async function FlashVentePage() {
   }
   return (
     <Suspense>
-      <FlashVenteContent initialItems={data.items} expiresAt={data.expiresAt ?? null} />
+      <FlashVenteContent initialItems={data.items} expiresAt={data.expiresAt ?? null} initialCategoryId={null} />
     </Suspense>
   )
 }

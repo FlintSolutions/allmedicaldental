@@ -138,14 +138,19 @@ function CategoryTree({ categories, selected, onSelect, openId, onOpen, depth = 
     )
 }
 
-function FilterPanel({ categories, selected, onSelectCategory, search, onSearch }: {
+function FilterPanel({ categories, selected, onSelectCategory, search, onSearch, initialOpenId }: {
     categories: Category[]
     selected: number | null
     onSelectCategory: (id: number | null) => void
     search: string
     onSearch: (v: string) => void
+    initialOpenId?: number | null
 }) {
-    const [openId, setOpenId] = useState<number | null>(null)
+    const [openId, setOpenId] = useState<number | null>(initialOpenId ?? null)
+
+    useEffect(() => {
+        if (initialOpenId) setOpenId(initialOpenId)
+    }, [initialOpenId])
     return (
         <div className="space-y-6 pt-5">
             <div>
@@ -425,6 +430,7 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
     const [sort, setSort] = useState("newest")
     const [page, setPage] = useState(1)
     const [cols, setCols] = useState<4 | 5>(4)
+    const [initialOpenId, setInitialOpenId] = useState<number | null>(null)
     const { accountType } = useAuth()
     const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
     const categoriesRef = useRef<Category[]>([])
@@ -440,11 +446,27 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
         setLoading(false)
     }
 
+    const buildCategoryPath = (cats: Category[], targetId: number, path: Category[] = []): Category[] | null => {
+        for (const cat of cats) {
+            const current = [...path, cat]
+            if (cat.id === targetId) return current
+            if (cat.children) {
+                const found = buildCategoryPath(cat.children, targetId, current)
+                if (found) return found
+            }
+        }
+        return null
+    }
+
     const updateUrl = (cat: number | null) => {
         if (cat) {
-            const found = findCategoryById(categoriesRef.current, cat)
-            if (found) window.history.replaceState({}, "", `/product-category/${found.slug}`)
-            else window.history.replaceState({}, "", `/boutique`)
+            const pathCats = buildCategoryPath(categoriesRef.current, cat)
+            if (pathCats) {
+                const slugPath = pathCats.map(c => c.slug).join("/")
+                window.history.replaceState({}, "", `/product-category/${slugPath}`)
+            } else {
+                window.history.replaceState({}, "", `/boutique`)
+            }
         } else {
             window.history.replaceState({}, "", `/boutique`)
         }
@@ -457,12 +479,27 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
         load(search, id, 1, sort)
     }
 
+    const findParentCategory = (cats: Category[], targetId: number, parent: Category | null = null): Category | null => {
+        for (const cat of cats) {
+            if (cat.id === targetId) return parent
+            if (cat.children) {
+                const found = findParentCategory(cat.children, targetId, cat)
+                if (found !== undefined) return found
+            }
+        }
+        return null
+    }
+
     useEffect(() => {
         getCategories().then((cats) => {
             categoriesRef.current = cats
             setCategories(cats)
             const catId = initialSlug ? (findCategoryBySlug(cats, initialSlug)?.id ?? null) : null
             setSelectedCategory(catId)
+            if (catId) {
+                const parent = findParentCategory(cats, catId)
+                if (parent) setInitialOpenId(parent.id)
+            }
             load("", catId, 1, "newest")
         })
     }, [])
@@ -521,6 +558,7 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
                                 onSelectCategory={handleSelectCategory}
                                 search={search}
                                 onSearch={setSearch}
+                                initialOpenId={initialOpenId}
                             />
                         </div>
                     </aside>
@@ -573,8 +611,8 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
                             </div>
                         ) : products.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-24 text-center">
-                                <div className="w-14 h-14 rounded-2xl bg-[#F8F8F8] flex items-center justify-center mb-4">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" strokeWidth="1.5">
+                                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4">
+                                    <svg  height="40" viewBox="0 0 24 24" fill="none" stroke="#103D67" strokeWidth="1.5">
                                         <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
                                     </svg>
                                 </div>

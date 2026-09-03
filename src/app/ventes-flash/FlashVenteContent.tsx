@@ -2,7 +2,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
+"use client"
 import { useState, useRef, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { Zap } from "lucide-react"
 import ProductCard from "@/components/card/ProductCard"
@@ -147,17 +149,27 @@ function FilterPanel({ categories, selectedCategory, onSelectCategory, search, o
     )
 }
 
-type Props = { initialItems: FlashItem[]; expiresAt: string | null }
+type Props = { initialItems: FlashItem[]; expiresAt: string | null; initialCategoryId?: number | null }
 
-export default function FlashVenteContent({ initialItems, expiresAt }: Props) {
+export default function FlashVenteContent({ initialItems, expiresAt, initialCategoryId }: Props) {
     const { accountType } = useAuth()
-    const [selectedCategory, setSelectedCategory] = useState<number | null>(null)
+    const router = useRouter()
+    const [selectedCategory, setSelectedCategory] = useState<number | null>(initialCategoryId ?? null)
     const [sort, setSort] = useState("newest")
     const [search, setSearch] = useState("")
     const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
     const [mobileSortOpen, setMobileSortOpen] = useState(false)
 
     const allProducts = initialItems.map(i => i.product)
+
+    const handleSelectCategory = (id: number | null) => {
+        if (id) {
+            const cat = allProducts.find(p => p.category.id === id)?.category
+            if (cat) router.push(`/ventes-flash/product-category/${cat.slug}`)
+        } else {
+            router.push("/ventes-flash")
+        }
+    }
 
     const categories = Array.from(
         new Map(allProducts.map(p => [p.category.id, p.category])).values()
@@ -250,13 +262,13 @@ export default function FlashVenteContent({ initialItems, expiresAt }: Props) {
                                         </button>
                                     )}
                                 </div>
-                                <button onClick={() => { setSelectedCategory(null); setMobileFilterOpen(false) }}
+                                <button onClick={() => { handleSelectCategory(null); setMobileFilterOpen(false) }}
                                     className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold mb-2 transition-all ${!selectedCategory ? "bg-[#295DA9] text-white" : "bg-gray-50 text-gray-700 hover:bg-gray-100"}`}>
                                     Toutes les catégories
                                 </button>
                                 <div className="space-y-1">
                                     {categories.map(cat => (
-                                        <button key={cat.id} onClick={() => { setSelectedCategory(selectedCategory === cat.id ? null : cat.id); setMobileFilterOpen(false) }}
+                                        <button key={cat.id} onClick={() => { handleSelectCategory(selectedCategory === cat.id ? null : cat.id); setMobileFilterOpen(false) }}
                                             className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${selectedCategory === cat.id ? "text-[#295DA9] bg-[#295DA9]/5" : "text-gray-700 hover:bg-gray-50"}`}>
                                             {cat.name}
                                         </button>
@@ -315,7 +327,7 @@ export default function FlashVenteContent({ initialItems, expiresAt }: Props) {
                             <FilterPanel
                                 categories={categories}
                                 selectedCategory={selectedCategory}
-                                onSelectCategory={setSelectedCategory}
+                                onSelectCategory={handleSelectCategory}
                                 search={search}
                                 onSearch={setSearch}
                             />
@@ -340,8 +352,8 @@ export default function FlashVenteContent({ initialItems, expiresAt }: Props) {
 
                         {filtered.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-24 text-center">
-                                <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center mb-4">
-                                    <Zap size={24} className="text-amber-300" />
+                                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4">
+                                    <Zap size={60} className="text-[#103D67]" />
                                 </div>
                                 <p className="text-sm font-bold text-black">Aucun produit trouvé</p>
                                 <p className="text-xs text-gray-400 mt-1">Essayez une autre catégorie</p>
