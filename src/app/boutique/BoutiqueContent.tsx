@@ -264,7 +264,7 @@ function MobileDrawers({ categories, selectedCategory, onSelectCategory, sort, o
 
     return (
         <>
-            <div className="lg:hidden fixed pt-22 left-0 right-0 z-[55] flex items-center justify-between px-4 py-2 border-b border-gray-100 bg-white">
+            <div className="lg:hidden fixed pt-24 left-0 right-0 z-[55] flex items-center justify-between px-4 py-2 border-b border-gray-100 bg-white">
                 <div className="flex items-center gap-1.5 text-[10px] text-gray-400">
                     <span>Accueil</span>
                     <span>/</span>

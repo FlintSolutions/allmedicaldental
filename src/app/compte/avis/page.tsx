@@ -98,7 +98,7 @@ export default function AvisPage() {
 
             {eligible.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 gap-3 px-4">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-200">
+                <svg  height="35" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#103D67]">
                   <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" stroke="currentColor" />
                 </svg>
                 <p className="text-sm font-semibold text-gray-400">Aucun produit à évaluer</p>
@@ -176,7 +176,7 @@ export default function AvisPage() {
 
             {reviews.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 gap-3 px-4">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-200">
+                <svg height="35" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#103D67]">
                   <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" stroke="currentColor" />
                 </svg>
                 <p className="text-sm font-semibold text-gray-400">Aucun avis</p>

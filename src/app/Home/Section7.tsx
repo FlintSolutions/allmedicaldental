@@ -89,13 +89,13 @@ export default function Section7({ data }: Props) {
                       >
                         <span
                           className="font-semibold text-black leading-none"
-                          style={{ fontSize: "clamp(18px, 1.8vw, 32px)" }}
+                          style={{ fontSize: "clamp(20px, 1.8vw, 34px)" }}
                         >
                           {p.value}
                         </span>
                         <span
                           className="font-semibold text-black tracking-wider mt-0.5 capitalize"
-                          style={{ fontSize: "clamp(9px, 0.7vw, 13px)" }}
+                          style={{ fontSize: "clamp(10px, 0.7vw, 14px)" }}
                         >
                           {p.label}
                         </span>
@@ -105,7 +105,7 @@ export default function Section7({ data }: Props) {
                 )}
                 {data.title1 && (
                   <p
-                    className="font-black text-[#2579C8] leading-tight"
+                    className="font-black text-[#6FD2FF] leading-tight"
                     style={{
                       maxWidth: "80%",
                       fontFamily: "MozillaHeadline, Arial, sans-serif",
@@ -120,7 +120,7 @@ export default function Section7({ data }: Props) {
                     className="font-normal text-white leading-tight"
                     style={{
                       maxWidth: "70%",
-                      fontSize: "clamp(20px, 2.5vw, 44px)",
+                      fontSize: "clamp(22px, 2.5vw, 46px)",
                     }}
                   >
                     {data.title2}
@@ -160,7 +160,7 @@ export default function Section7({ data }: Props) {
               </div>
             )}
             {data.title1 && (
-              <p className="text-2xl font-black text-white leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
+              <p className="text-2xl font-black text-[#6FD2FF] leading-tight" style={{ fontFamily: "MozillaHeadline, Arial, sans-serif" }}>{data.title1}</p>
             )}
             {data.title2 && (
               <p className="text-sm font-normal text-white/70 leading-relaxed">{data.title2}</p>

@@ -19,7 +19,7 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
       <div className="flex items-center gap-0.5">
         {[1, 2, 3, 4, 5].map(star => (
           <svg key={star} width="13" height="13" viewBox="0 0 24 24"
-            fill={star <= rating ? "#2579C8" : "none"}
+            fill={star <= rating ? "#2579C8" : "#4444445e"}
             stroke={star <= rating ? "#2579C8" : "rgba(0,0,0,0.2)"}
             strokeWidth="1.5">
             <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
@@ -56,9 +56,9 @@ function CircleArrow({ dir, disabled, onClick }: { dir: "left" | "right"; disabl
 }
 
 const POSITIONS: { top: string; right: string }[] = [
-  { top: "61%", right: "4%" },
-  { top: "40%", right: "7%" },
-  { top: "19%", right: "10%" },
+  { top: "63%", right: "5%" },
+  { top: "35%", right: "10%" },
+  { top: "7%", right: "15%" },
 ]
 
 function useProductCart(product: Section3Product) {
@@ -135,17 +135,19 @@ function ProductCard5Desktop({ product, index }: { product: Section3Product; ind
       style={{
         top: POSITIONS[index]?.top,
         right: POSITIONS[index]?.right,
-        width: "50vw",
-        maxWidth: 720,
+        width: "40vw",
+        height : "228px",
+        maxWidth: 600,
       }}
     >
       <div
-        className="rounded-2xl overflow-hidden flex flex-row"
+        className=" overflow-hidden flex flex-row shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)]"
         style={{
           background: "#DFECF3",
+          borderRadius : "36px",
           border: "1px solid rgba(0,0,0,0.06)",
           height: "clamp(160px, 14vw, 260px)",
-          boxShadow: "0 16px 20px -8px rgba(0,0,0,0.35)",
+          // boxShadow: "0 16px 20px -8px rgba(0,0,0,0.35)",
         }}
       >
         <div className="flex flex-col justify-center gap-2 p-6 min-w-0" style={{ flex: "1 1 0", overflow: "hidden" }}>
@@ -154,11 +156,11 @@ function ProductCard5Desktop({ product, index }: { product: Section3Product; ind
               className="self-start px-2.5 py-1 rounded-full bg-[#E8642A] text-white font-bold"
               style={{ fontSize: "clamp(10px, 0.7vw, 14px)" }}
             >
-              -{discountPercentRaw}%
+              -{discountPercentRaw} %
             </span>
           )}
           <p
-            className="text-black font-black leading-tight line-clamp-1"
+            className="text-black font-black leading-tight line-clamp-2"
             style={{ fontSize: "clamp(16px, 1.5vw, 26px)", fontFamily: "MozillaHeadline, Arial, sans-serif" }}
           >
             {product.title}

@@ -76,7 +76,16 @@ export default function HeroSection({ slides }: Props) {
                 .hero-grid-wrapper {
                     display: none !important;
                 }
+                .herosec{
+                    height: calc(100dvh - 56px);
+                }
+                .textsec{
+
+                }
                 @media screen and (min-width: 768px) {
+                    .herosec{
+                    height: calc(100dvh - 56px);
+                    }
                     .hero-grid-wrapper {
                         display: flex !important;
                         align-items: center;
@@ -94,6 +103,9 @@ export default function HeroSection({ slides }: Props) {
                     }
                 }   
                 @media screen and (min-width: 1440px) {
+                    .herosec{
+                    height: 100dvh;
+                    }
                     .hero-svg-el {
                         display: block !important;
                     }
@@ -122,12 +134,12 @@ export default function HeroSection({ slides }: Props) {
             `}</style>
 
             <section
+                className="herosec"
                 style={{
                     position: "relative",
                     width: "100%",
                     overflow: "hidden",
                     background: "#2579C8",
-                    height: "calc(100dvh - 56px)",
                 }}
             >
                 <AnimatePresence mode="sync">
@@ -209,6 +221,7 @@ export default function HeroSection({ slides }: Props) {
                     >
                         <AnimatePresence mode="wait">
                             <motion.div
+                                className="lg:max-w-[36%] max-w-[70%]"
                                 key={`content-${slide.id}`}
                                 initial={{ opacity: 0, x: -28 }}
                                 animate={{ opacity: 1, x: 0 }}
@@ -222,7 +235,6 @@ export default function HeroSection({ slides }: Props) {
                                     wordBreak: "break-word",
                                     minWidth: 0,
                                     flexShrink: 0,
-                                    maxWidth: "38%",
                                     zIndex: 2,
                                     marginTop: "-32px",
                                 }}
@@ -243,6 +255,7 @@ export default function HeroSection({ slides }: Props) {
                                 )}
                                 {slide.description && (
                                     <div
+                                        className="lg:max-w-[100%] max-w-[90%]"
                                         style={{
                                             fontSize: "clamp(13px, 1.2vw, 22px)",
                                             lineHeight: 1.9,
@@ -253,6 +266,7 @@ export default function HeroSection({ slides }: Props) {
                                     >
                                         {slide.description
                                             .replace(/<[^>]*>/g, "")
+                                            .replace(/&nbsp;/g, " ")
                                             .split(/(?<=\.)/)
                                             .map((s) => s.trim())
                                             .filter(Boolean)

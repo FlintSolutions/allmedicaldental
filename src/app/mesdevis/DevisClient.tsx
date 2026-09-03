@@ -401,8 +401,8 @@ export default function DevisClient() {
 
         {devisList.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-5">
-            <div className="w-20 h-20 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" strokeWidth="1.4" strokeLinecap="round">
+            <div className="w-20 h-20 rounded-2xl  flex items-center justify-center">
+              <svg height="40" viewBox="0 0 24 24" fill="none" stroke="#103D67" strokeWidth="1.4" strokeLinecap="round">
                 <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
                 <polyline points="14,2 14,8 20,8" />
                 <line x1="16" y1="13" x2="8" y2="13" />

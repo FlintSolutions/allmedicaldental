@@ -291,7 +291,7 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
                   ))}
                 </div>
               )}
-              <div className="rounded-2xl overflow-hidden relative flex-1 aspect-square ml-4">
+              <div className="rounded-2xl overflow-hidden relative flex-1 aspect-square ml-4" style={{  backgroundImage: "url('/productbg.png')", backgroundSize: "cover", backgroundPosition: "center" }}>
                 <img src={`${IMG_BASE}${selectedImage}`} alt={product.title}
                   className="absolute inset-0 w-full h-full object-cover transition-all duration-300" />
               </div>
