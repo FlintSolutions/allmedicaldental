@@ -9,6 +9,9 @@ import { Tag } from "lucide-react"
 import ProductCard from "@/components/card/ProductCard"
 import { useAuth } from "@/context/AuthContext"
 import type { PromotionsResponse, PromoProduct, LivePromotion } from "./actions"
+import { getPromoCategories } from "./actions"
+
+type Category = { id: number; name: string; slug: string; children?: Category[] }
 
 const SORT_OPTIONS = [
     { value: "newest", label: "Par défaut" },
@@ -28,7 +31,6 @@ function ChevronIcon({ open }: { open: boolean }) {
 
 function Countdown({ expiresAt }: { expiresAt: string }) {
     const [timeLeft, setTimeLeft] = useState("")
-
     useEffect(() => {
         const calc = () => {
             const diff = new Date(expiresAt).getTime() - Date.now()
@@ -44,10 +46,8 @@ function Countdown({ expiresAt }: { expiresAt: string }) {
         const t = setInterval(calc, 1000)
         return () => clearInterval(t)
     }, [expiresAt])
-
     const isExpired = timeLeft === "Expirée"
     const isUrgent = !isExpired && new Date(expiresAt).getTime() - Date.now() < 3600000
-
     return (
         <span className={`text-sm font-bold font-mono ${isExpired ? "text-gray-400" : isUrgent ? "text-red-500" : "text-amber-600"}`}>
             ⏱ {timeLeft}
@@ -97,19 +97,73 @@ function SortDropdown({ value, onChange }: { value: string; onChange: (v: string
     )
 }
 
-function FilterPanel({
-    promotions, categories, selectedPromo, onSelectPromo,
-    selectedCategory, onSelectCategory, search, onSearch,
-}: {
+function CategoryTree({ categories, selected, onSelect, openIds, onOpen, depth = 0 }: {
+    categories: Category[]
+    selected: number | null
+    onSelect: (id: number | null) => void
+    openIds: Set<number>
+    onOpen: (id: number) => void
+    depth?: number
+}) {
+    return (
+        <div className={depth > 0 ? "ml-3 border-l border-gray-100 pl-2.5 mt-0.5" : ""}>
+            {categories.map((cat) => {
+                const hasChildren = cat.children && cat.children.length > 0
+                const isOpen = openIds.has(cat.id)
+                return (
+                    <div key={cat.id}>
+                        <div className="flex items-center gap-0.5 py-0.5">
+                            <button
+                                onClick={() => onSelect(selected === cat.id ? null : cat.id)}
+                                className={`flex-1 text-left text-xs py-1.5 px-2.5 rounded-xl transition-colors ${selected === cat.id ? "text-[#295DA9] font-semibold bg-[#295DA9]/5" : "text-gray-600 hover:text-black hover:bg-gray-50"}`}
+                            >
+                                {cat.name.charAt(0).toUpperCase() + cat.name.slice(1).toLowerCase()}
+                            </button>
+                            {hasChildren && (
+                                <button onClick={() => onOpen(cat.id)} className="p-1 text-gray-300 hover:text-gray-500 transition-colors flex-shrink-0">
+                                    <ChevronIcon open={isOpen} />
+                                </button>
+                            )}
+                        </div>
+                        <AnimatePresence>
+                            {hasChildren && isOpen && (
+                                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                                    <CategoryTree categories={cat.children!} selected={selected} onSelect={onSelect} openIds={openIds} onOpen={onOpen} depth={depth + 1} />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                )
+            })}
+        </div>
+    )
+}
+
+function FilterPanel({ promotions, categories, selectedPromo, onSelectPromo, selectedCategory, onSelectCategory, search, onSearch, initialOpenId }: {
     promotions: LivePromotion[]
-    categories: { id: number; name: string; slug: string }[]
+    categories: Category[]
     selectedPromo: number | null
     onSelectPromo: (id: number | null) => void
     selectedCategory: number | null
     onSelectCategory: (id: number | null) => void
     search: string
     onSearch: (v: string) => void
+    initialOpenId?: number | null
 }) {
+    const [openIds, setOpenIds] = useState<Set<number>>(new Set(initialOpenId ? [initialOpenId] : []))
+
+    useEffect(() => {
+        if (initialOpenId) setOpenIds(prev => new Set([...prev, initialOpenId]))
+    }, [initialOpenId])
+
+    const handleOpen = (id: number) => {
+        setOpenIds(prev => {
+            const next = new Set(prev)
+            next.has(id) ? next.delete(id) : next.add(id)
+            return next
+        })
+    }
+
     return (
         <div className="space-y-6 pt-5">
             <div>
@@ -118,13 +172,8 @@ function FilterPanel({
                     <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
                     </svg>
-                    <input
-                        type="text"
-                        placeholder="Rechercher..."
-                        value={search}
-                        onChange={(e) => onSearch(e.target.value)}
-                        className="w-full pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-[#F8F8F8] text-xs text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#295DA9]/25 focus:border-[#295DA9] transition-all"
-                    />
+                    <input type="text" placeholder="Rechercher..." value={search} onChange={(e) => onSearch(e.target.value)}
+                        className="w-full pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-[#F8F8F8] text-xs text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#295DA9]/25 focus:border-[#295DA9] transition-all" />
                     {search && (
                         <button onClick={() => onSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -168,12 +217,7 @@ function FilterPanel({
                     className={`w-full text-left text-xs py-1.5 px-2.5 rounded-xl mb-1 transition-colors ${selectedCategory === null ? "text-[#295DA9] font-semibold bg-[#295DA9]/5" : "text-gray-600 hover:text-black hover:bg-gray-50"}`}>
                     Toutes les catégories
                 </button>
-                {categories.map(cat => (
-                    <button key={cat.id} onClick={() => onSelectCategory(selectedCategory === cat.id ? null : cat.id)}
-                        className={`w-full text-left text-xs py-1.5 px-2.5 rounded-xl transition-colors ${selectedCategory === cat.id ? "text-[#295DA9] font-semibold bg-[#295DA9]/5" : "text-gray-600 hover:text-black hover:bg-gray-50"}`}>
-                        {cat.name}
-                    </button>
-                ))}
+                <CategoryTree categories={categories} selected={selectedCategory} onSelect={onSelectCategory} openIds={openIds} onOpen={handleOpen} />
             </div>
         </div>
     )
@@ -190,14 +234,59 @@ export default function PromotionsContent({ initialData, initialCategoryId }: Pr
     const [search, setSearch] = useState("")
     const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
     const [mobileSortOpen, setMobileSortOpen] = useState(false)
+    const [categories, setCategories] = useState<Category[]>([])
+    const [initialOpenId, setInitialOpenId] = useState<number | null>(null)
 
     const { promotions, products } = initialData
 
-    const categories = Array.from(new Map(products.map(p => [p.category.id, p.category])).values())
+    const mobileCategories = Array.from(new Map(products.map(p => [p.category.id, p.category])).values())
+
+    useEffect(() => {
+        getPromoCategories().then((cats: Category[]) => {
+            const promoCategoryIds = new Set(products.map(p => p.category.id))
+
+            const filterTree = (cats: Category[]): Category[] => {
+                return cats.reduce<Category[]>((acc, cat) => {
+                    const filteredChildren = cat.children ? filterTree(cat.children) : []
+                    const hasProduct = promoCategoryIds.has(cat.id)
+                    const hasChildWithProduct = filteredChildren.length > 0
+                    if (hasProduct || hasChildWithProduct) {
+                        acc.push({ ...cat, children: filteredChildren })
+                    }
+                    return acc
+                }, [])
+            }
+
+            const filtered = filterTree(cats)
+            setCategories(filtered)
+
+            if (initialCategoryId) {
+                const findParent = (cats: Category[], targetId: number, parent: Category | null = null): Category | null => {
+                    for (const cat of cats) {
+                        if (cat.id === targetId) return parent
+                        if (cat.children) {
+                            const found = findParent(cat.children, targetId, cat)
+                            if (found !== undefined) return found
+                        }
+                    }
+                    return null
+                }
+                const parent = findParent(filtered, initialCategoryId)
+                if (parent) setInitialOpenId(parent.id)
+            }
+        })
+    }, [])
 
     const handleSelectCategory = (id: number | null) => {
         if (id) {
-            const cat = products.find(p => p.category.id === id)?.category
+            const findCat = (cats: Category[], targetId: number): Category | null => {
+                for (const cat of cats) {
+                    if (cat.id === targetId) return cat
+                    if (cat.children) { const found = findCat(cat.children, targetId); if (found) return found }
+                }
+                return null
+            }
+            const cat = findCat(categories, id)
             if (cat) router.push(`/promotions/product-category/${cat.slug}`)
         } else {
             router.push("/promotions")
@@ -205,11 +294,7 @@ export default function PromotionsContent({ initialData, initialCategoryId }: Pr
     }
 
     let filtered = products
-
-    if (search) {
-        filtered = filtered.filter(p => p.title.toLowerCase().includes(search.toLowerCase()))
-    }
-
+    if (search) filtered = filtered.filter(p => p.title.toLowerCase().includes(search.toLowerCase()))
     if (selectedPromo !== null) {
         const promo = promotions.find(p => p.id === selectedPromo)
         if (promo) {
@@ -217,11 +302,7 @@ export default function PromotionsContent({ initialData, initialCategoryId }: Pr
             filtered = filtered.filter(p => ids.has(p.id))
         }
     }
-
-    if (selectedCategory !== null) {
-        filtered = filtered.filter(p => p.category.id === selectedCategory)
-    }
-
+    if (selectedCategory !== null) filtered = filtered.filter(p => p.category.id === selectedCategory)
     if (sort === "price_asc") filtered = [...filtered].sort((a, b) => (a.variants[0]?.priceParticulier ?? 0) - (b.variants[0]?.priceParticulier ?? 0))
     else if (sort === "price_desc") filtered = [...filtered].sort((a, b) => (b.variants[0]?.priceParticulier ?? 0) - (a.variants[0]?.priceParticulier ?? 0))
     else if (sort === "name_asc") filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title))
@@ -311,7 +392,7 @@ export default function PromotionsContent({ initialData, initialCategoryId }: Pr
                                     className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold mb-1 transition-all ${selectedCategory === null ? "bg-[#295DA9] text-white" : "bg-gray-50 text-gray-700 hover:bg-gray-100"}`}>
                                     Toutes les catégories
                                 </button>
-                                {categories.map(cat => (
+                                {mobileCategories.map(cat => (
                                     <button key={cat.id} onClick={() => { handleSelectCategory(selectedCategory === cat.id ? null : cat.id); setMobileFilterOpen(false) }}
                                         className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${selectedCategory === cat.id ? "text-[#295DA9] bg-[#295DA9]/5" : "text-gray-700 hover:bg-gray-50"}`}>
                                         {cat.name}
@@ -376,6 +457,7 @@ export default function PromotionsContent({ initialData, initialCategoryId }: Pr
                                 onSelectCategory={handleSelectCategory}
                                 search={search}
                                 onSearch={setSearch}
+                                initialOpenId={initialOpenId}
                             />
                         </div>
                     </aside>

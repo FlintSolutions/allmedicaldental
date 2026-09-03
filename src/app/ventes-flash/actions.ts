@@ -52,3 +52,12 @@ export async function getFlashVente(): Promise<FlashResponse> {
     return { status: "DRAFT", expiresAt: null, items: [] }
   }
 }
+
+export async function getFlashCategories() {
+    const API = process.env.API_URL
+    try {
+        const res = await fetch(`${API}/categories`, { cache: "no-store" })
+        if (!res.ok) return []
+        return res.json()
+    } catch { return [] }
+}

@@ -181,7 +181,7 @@ export default function Navbar({ user, categories, showPromo, showFlash, shippin
 
   const handleLogout = async () => {
     await logoutAction()
-    window.location.replace("/")
+    // window.location.replace("/")
   }
 
   const handleUserClick = () => {

@@ -81,19 +81,19 @@ function SortDropdown({ value, onChange }: { value: string; onChange: (v: string
     )
 }
 
-function CategoryTree({ categories, selected, onSelect, openId, onOpen, depth = 0 }: {
+function CategoryTree({ categories, selected, onSelect, openIds, onOpen, depth = 0 }: {
     categories: Category[]
     selected: number | null
     onSelect: (id: number | null) => void
-    openId: number | null
-    onOpen: (id: number | null) => void
+    openIds: Set<number>
+    onOpen: (id: number) => void
     depth?: number
 }) {
     return (
         <div className={depth > 0 ? "ml-3 border-l border-gray-100 pl-2.5 mt-0.5" : ""}>
             {categories.map((cat) => {
                 const hasChildren = cat.children && cat.children.length > 0
-                const isOpen = openId === cat.id
+                const isOpen = openIds.has(cat.id)
                 return (
                     <div key={cat.id}>
                         <div className="flex items-center gap-0.5 py-0.5">
@@ -105,7 +105,7 @@ function CategoryTree({ categories, selected, onSelect, openId, onOpen, depth = 
                             </button>
                             {hasChildren && (
                                 <button
-                                    onClick={() => onOpen(isOpen ? null : cat.id)}
+                                    onClick={() => onOpen(cat.id)}
                                     className="p-1 text-gray-300 hover:text-gray-500 transition-colors flex-shrink-0"
                                 >
                                     <ChevronIcon open={isOpen} />
@@ -124,7 +124,7 @@ function CategoryTree({ categories, selected, onSelect, openId, onOpen, depth = 
                                         categories={cat.children!}
                                         selected={selected}
                                         onSelect={onSelect}
-                                        openId={openId}
+                                        openIds={openIds}
                                         onOpen={onOpen}
                                         depth={depth + 1}
                                     />
@@ -146,11 +146,20 @@ function FilterPanel({ categories, selected, onSelectCategory, search, onSearch,
     onSearch: (v: string) => void
     initialOpenId?: number | null
 }) {
-    const [openId, setOpenId] = useState<number | null>(initialOpenId ?? null)
+    const [openIds, setOpenIds] = useState<Set<number>>(new Set(initialOpenId ? [initialOpenId] : []))
 
     useEffect(() => {
-        if (initialOpenId) setOpenId(initialOpenId)
+        if (initialOpenId) setOpenIds(prev => new Set([...prev, initialOpenId]))
     }, [initialOpenId])
+
+    const handleOpen = (id: number) => {
+        setOpenIds(prev => {
+            const next = new Set(prev)
+            next.has(id) ? next.delete(id) : next.add(id)
+            return next
+        })
+    }
+
     return (
         <div className="space-y-6 pt-5">
             <div>
@@ -193,8 +202,8 @@ function FilterPanel({ categories, selected, onSelectCategory, search, onSearch,
                     categories={categories}
                     selected={selected}
                     onSelect={onSelectCategory}
-                    openId={openId}
-                    onOpen={setOpenId}
+                    openIds={openIds}
+                    onOpen={handleOpen}
                 />
             </div>
         </div>

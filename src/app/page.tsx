@@ -7,6 +7,8 @@ import Section5 from "./Home/Section5"
 import Section6 from "./Home/Section6"
 import Section7 from "./Home/Section7"
 import Section8 from "./Home/Section8"
+import Link from "next/link";
+
 
 export default async function Home() {
   const [slides, categories, section3, section4, section5, section6, section7, section8] = await Promise.all([
@@ -28,7 +30,7 @@ export default async function Home() {
             {i === 0
               ? <h1 dangerouslySetInnerHTML={{ __html: slide.header }} />
               : <h2 dangerouslySetInnerHTML={{ __html: slide.header }} />}
-            {slide.description && <p dangerouslySetInnerHTML={{ __html: slide.description }} />}
+            <Link href={slide.buttonHref ?? "#"}>{slide.buttonLabel}</Link>
             {slide.buttonLabel && slide.buttonHref && (
               <a href={slide.buttonHref}>{slide.buttonLabel}</a>
             )}

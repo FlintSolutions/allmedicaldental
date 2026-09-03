@@ -63,3 +63,12 @@ export async function checkExpiredPromotions(): Promise<void> {
     await fetch(`${API}/promotions/check-expired`, { method: "POST", cache: "no-store" })
   } catch { }
 }
+
+export async function getPromoCategories() {
+    const API = process.env.API_URL
+    try {
+        const res = await fetch(`${API}/categories`, { cache: "no-store" })
+        if (!res.ok) return []
+        return res.json()
+    } catch { return [] }
+}
