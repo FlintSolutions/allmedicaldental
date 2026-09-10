@@ -5,13 +5,17 @@ export async function GET(req: NextRequest) {
     const token = req.nextUrl.searchParams.get("token")
     const userId = req.nextUrl.searchParams.get("userId")
 
+    // Determine the true public origin
+    const host = req.headers.get("x-forwarded-host") || req.headers.get("host")
+    const proto = req.headers.get("x-forwarded-proto") || "https"
+    const origin = process.env.NEXT_PUBLIC_SITE_URL || `${proto}://${host}`
+
     if (!token) {
-        return NextResponse.redirect(new URL("/connexion?error=google_failed", req.url))
+        return NextResponse.redirect(new URL("/connexion?error=google_failed", origin))
     }
 
-    // AFTER
     if (step === "step2" && userId) {
-        const res = NextResponse.redirect(new URL(`/inscription?step=2&userId=${userId}`, req.url))
+        const res = NextResponse.redirect(new URL(`/inscription?step=2&userId=${userId}`, origin))
         res.cookies.set("pending_google_token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -23,7 +27,7 @@ export async function GET(req: NextRequest) {
     }
 
     if (step === "non-verifie") {
-        const res = NextResponse.redirect(new URL("/non-verifie", req.url))
+        const res = NextResponse.redirect(new URL("/non-verifie", origin))
         res.cookies.set("user_access_token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -41,7 +45,7 @@ export async function GET(req: NextRequest) {
         return res
     }
 
-    const res = NextResponse.redirect(new URL("/", req.url))
+    const res = NextResponse.redirect(new URL("/", origin))
     res.cookies.set("user_access_token", token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",

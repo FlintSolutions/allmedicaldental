@@ -13,6 +13,7 @@ import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
 import { useWishlist } from "@/context/WishlistContext"
 import { showAddToCartToast } from "../toast/AddToCart"
+import { trackPixelEvent } from "@/lib/pixel";
 type AccountType = "PARTICULIER" | "PROFESSIONNEL" | null
 
 function StarRating({ rating, count }: { rating: number; count: number }) {
@@ -419,15 +420,14 @@ export default function ProductCard({ product, accountType, onAddToCart }: Props
       stock,
       qty,
     })
-    if (typeof window !== "undefined" && (window as any).fbq) {
-      (window as any).fbq("track", "AddToCart", {
-        content_ids: [String(product.id)],
-        content_name: product.title,
-        content_type: "product",
-        value: Math.round(displayPrice),
-        currency: "MAD",
-      })
-    }
+    trackPixelEvent("AddToCart", {
+          content_ids: [String(product.id)],
+          content_name: product.title,
+          content_type: "product",
+          value: Math.round(displayPrice),
+          currency: "MAD",
+    })
+    
     onAddToCart?.(product)
     showAddToCartToast()
     setTimeout(() => setCartAdded(false), 1500)

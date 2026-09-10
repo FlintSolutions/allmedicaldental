@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use server"
 
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
+import { sendServerCapiEvent } from "@/lib/pixel"
 
 const API = process.env.API_URL
 
@@ -31,6 +32,10 @@ export async function placeOrderAction(
     return { success: false, error: "Panier invalide", ts: Date.now() }
   }
 
+  const headerStore = await headers()
+  const userAgent = headerStore.get("user-agent") || null
+  const userIp = headerStore.get("x-forwarded-for")?.split(",")[0] || null
+
   const body = {
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
@@ -46,7 +51,6 @@ export async function placeOrderAction(
     promoType: formData.get("promoType") || null,
     promoValue: formData.get("promoValue") ? Number(formData.get("promoValue")) : null,
   }
-
 
   try {
     const res = await fetch(`${API}/orders`, {
@@ -66,9 +70,23 @@ export async function placeOrderAction(
       return { success: false, error: `Erreur serveur ${res.status}`, ts: Date.now() }
     }
 
-
     if (!res.ok) return { success: false, error: data.message || `Erreur ${res.status}`, ts: Date.now() }
-    return { success: true, orderCode: data.code, ts: Date.now() }
+
+    const orderCode = data.code
+    const totalAmount = data.totalAmount || data.total || 0
+
+    sendServerCapiEvent({
+      eventName: "Purchase",
+      eventId: orderCode,
+      value: totalAmount,
+      currency: "MAD",
+      phone: formData.get("phone") as string,
+      email: formData.get("email") as string,
+      userIp,
+      userAgent,
+    }).catch((e) => console.error("[Meta CAPI] Error:", e))
+
+    return { success: true, orderCode, ts: Date.now() }
   } catch (err) {
     console.error("[placeOrderAction] fetch error:", err)
     return { success: false, error: `Erreur réseau: ${String(err)}`, ts: Date.now() }

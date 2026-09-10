@@ -13,6 +13,8 @@ import { getRelatedProducts } from "./actions"
 import { useWishlist } from "@/context/WishlistContext"
 import ProductCard2 from "@/components/card/ProductCard2"
 import { showAddToCartToast } from "@/components/toast/AddToCart"
+import { trackPixelEvent } from "@/lib/pixel";
+
 
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 
@@ -235,20 +237,26 @@ export default function ProductPageClient({ product, whatsapp }: { product: Prod
   }
 
   const handleAddToCart = () => {
-    const primaryImage = product.images.find(i => i.isPrimary) ?? product.images[0]
-    addItem({
-      productId: product.id, variantId: selectedVariant.id, slug: product.slug, title: product.title,
-      variantLabel: selectedVariant.label, imageUrl: primaryImage?.url ?? null,
-      priceParticulier: selectedVariant.priceParticulier, discountParticulier: selectedVariant.discountParticulier,
-      moqParticulier: selectedVariant.moqParticulier, moqPro: selectedVariant.moqPro,
-      pricingTiers: selectedVariant.pricingTiers, stock: selectedVariant.stock, qty,
-    })
-    if (typeof window !== "undefined" && (window as any).fbq) {
-      (window as any).fbq("track", "AddToCart", { content_ids: [String(product.id)], content_name: product.title, content_type: "product", value: Math.round(displayPrice * qty), currency: "MAD" })
-    }
-    setAdded(true)
-    showAddToCartToast()
-    setTimeout(() => setAdded(false), 1800)
+      const primaryImage = product.images.find(i => i.isPrimary) ?? product.images[0]
+      addItem({
+        productId: product.id, variantId: selectedVariant.id, slug: product.slug, title: product.title,
+        variantLabel: selectedVariant.label, imageUrl: primaryImage?.url ?? null,
+        priceParticulier: selectedVariant.priceParticulier, discountParticulier: selectedVariant.discountParticulier,
+        moqParticulier: selectedVariant.moqParticulier, moqPro: selectedVariant.moqPro,
+        pricingTiers: selectedVariant.pricingTiers, stock: selectedVariant.stock, qty,
+      })
+      
+      trackPixelEvent("AddToCart", { 
+        content_ids: [String(product.id)], 
+        content_name: product.title, 
+        content_type: "product", 
+        value: Math.round(displayPrice * qty), 
+        currency: "MAD" 
+      })
+
+      setAdded(true)
+      showAddToCartToast()
+      setTimeout(() => setAdded(false), 1800)
   }
 
   const reviews = product.reviews ?? []

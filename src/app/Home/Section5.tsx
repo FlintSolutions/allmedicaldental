@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
 import type { Section5Data, Section3Product } from "./actions"
 import { showAddToCartToast } from "@/components/toast/AddToCart"
+import { trackPixelEvent } from "@/lib/pixel";
 
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 
@@ -107,15 +108,14 @@ function useProductCart(product: Section3Product) {
       stock,
       qty,
     })
-    if (typeof window !== "undefined" && (window as any).fbq) {
-      (window as any).fbq("track", "AddToCart", {
-        content_ids: [String(product.id)],
-        content_name: product.title,
-        content_type: "product",
-        value: Math.round(price * qty),
-        currency: "MAD",
-      })
-    }
+    trackPixelEvent("AddToCart", {
+          content_ids: [String(product.id)],
+          content_name: product.title,
+          content_type: "product",
+          value: Math.round(price * qty),
+          currency: "MAD",
+    })
+    
     showAddToCartToast()
     setTimeout(() => setCartAdded(false), 1500)
   }

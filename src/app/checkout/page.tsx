@@ -10,7 +10,7 @@ import Link from "next/link"
 import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
 import { placeOrderAction, getShippingFee, getCities, getUserAddresses, getShippingThreshold, CheckoutState } from "./actions"
-
+import { trackPixelEvent } from "@/lib/pixel"
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 
 function getUnitPrice(item: any, isPro: boolean): number {
@@ -197,8 +197,12 @@ export default function CheckoutPage() {
 
     useEffect(() => {
         if (!orderDone || !purchaseDataRef.current) return
-        if (typeof window === "undefined" || !(window as any).fbq) return
-            ; (window as any).fbq("track", "Purchase", { value: purchaseDataRef.current.value, currency: "MAD", content_type: "product", content_ids: purchaseDataRef.current.content_ids })
+        trackPixelEvent("Purchase", {
+            value: purchaseDataRef.current.value,
+            currency: "MAD",
+            content_type: "product",
+            content_ids: purchaseDataRef.current.content_ids,
+        })
     }, [orderDone])
 
     const handleApplyPromo = async () => {
