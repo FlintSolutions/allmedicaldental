@@ -185,7 +185,11 @@ export default function CheckoutPage() {
         if (!state) return
         if (state.success && state.orderCode) {
             setOrderCode(state.orderCode); setOrderDone(true)
-            purchaseDataRef.current = { value: Math.round((subtotal - promoDiscount + shippingFee) * 1.2), content_ids: itemsSnapshot.map(i => String(i.variantId)), orderCode: state.orderCode }
+            purchaseDataRef.current = { 
+                value: Math.round(Math.max(0, subtotal - promoDiscount) * 1.2) + shippingFee, 
+                content_ids: itemsSnapshot.map(i => String(i.variantId)), 
+                orderCode: state.orderCode 
+            }
             clearCart()
         }
         if (!state.success && state.error) {
@@ -472,7 +476,7 @@ export default function CheckoutPage() {
                                 <div className="flex items-center justify-between">
                                     <span className="text-base font-bold text-black">Total TTC</span>
                                     <div className="flex items-end gap-1">
-                                        <span className="text-2xl font-bold text-black leading-none">{Math.round((subtotal - promoDiscount + shippingFee) * 1.2)}</span>
+                                        <span className="text-2xl font-bold text-black leading-none">{Math.round(Math.max(0, subtotal - promoDiscount) * 1.2) + shippingFee}</span>
                                         <span className="text-sm font-light text-gray-400 mb-0.5">MAD</span>
                                     </div>
                                 </div>
