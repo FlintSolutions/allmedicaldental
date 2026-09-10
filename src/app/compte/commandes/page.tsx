@@ -119,7 +119,7 @@ export default function MesCommandesPage() {
               </div>
               <div className="flex justify-between pt-2 border-t border-gray-200">
                 <span className="text-sm font-bold text-black">Total TTC</span>
-                <span className="text-base font-bold text-black">{Math.round((selected.subtotal - selected.discount + selected.shippingFee) * 1.2)} MAD</span>
+                <span className="text-base font-bold text-black">{Math.round(Math.max(0, selected.subtotal - selected.discount) * 1.2) + selected.shippingFee} MAD</span>
               </div>
             </div>
 
@@ -173,7 +173,7 @@ export default function MesCommandesPage() {
           ) : (
             <div className="divide-y divide-gray-50">
               {orders.map((order, i) => {
-                const ttc = Math.round((order.subtotal - order.discount + order.shippingFee) * 1.2)
+                const ttc = Math.round(Math.max(0, order.subtotal - order.discount) * 1.2) + order.shippingFee
                 return (
                   <motion.button key={order.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.03 }}
                     onClick={() => setSelected(order)}
