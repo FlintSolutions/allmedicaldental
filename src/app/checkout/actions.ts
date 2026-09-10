@@ -73,15 +73,13 @@ export async function placeOrderAction(
     if (!res.ok) return { success: false, error: data.message || `Erreur ${res.status}`, ts: Date.now() }
 
     const orderCode = data.code
-
     const subtotal = items.reduce((sum: number, item: any) => sum + (item.finalPrice * item.qty), 0)
     const promoVal = formData.get("promoValue") ? Number(formData.get("promoValue")) : 0
     const promoType = formData.get("promoType") as string
     const discount = promoType === "PERCENTAGE" ? subtotal * (promoVal / 100) : promoVal
-    const shippingFee = data.shippingFee ?? 0 
+    const shippingFee = data.shippingFee ?? 0    
     const totalAmount = Math.round(Math.max(0, subtotal - discount) * 1.2) + shippingFee
     
-
     sendServerCapiEvent({
       eventName: "Purchase",
       eventId: orderCode,
