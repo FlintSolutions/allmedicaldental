@@ -73,7 +73,9 @@ export async function placeOrderAction(
     if (!res.ok) return { success: false, error: data.message || `Erreur ${res.status}`, ts: Date.now() }
 
     const orderCode = data.code
-    const totalAmount = data.totalAmount || data.total || 0
+    const rawTotal = data.total || 0
+    const totalAmount = Math.round(rawTotal * 1.2)
+    
 
     sendServerCapiEvent({
       eventName: "Purchase",
