@@ -173,12 +173,15 @@ export default function CheckoutPage() {
     }, [selectedAddressId])
 
     useEffect(() => {
-        getShippingThreshold().then(threshold => { setFreeShipping(subtotal >= threshold) })
-    }, [subtotal])
-
-    useEffect(() => {
-        if (!city || freeShipping) { setShippingFee(0); return }
-        getShippingFee(city).then(fee => setShippingFee(fee))
+        if (freeShipping) { 
+            setShippingFee(0)
+            return 
+        }
+        if (!city) {
+            setShippingFee(0)
+            return
+        }
+        getShippingFee(city).then(fee => setShippingFee(freeShipping ? 0 : fee))
     }, [city, freeShipping])
 
     useEffect(() => {
