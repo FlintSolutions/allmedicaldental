@@ -106,7 +106,7 @@ export default function CheckoutPage() {
     const [promoError, setPromoError] = useState<string | null>(null)
     const [btnError, setBtnError] = useState<string | null>(null)
     const btnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-    const purchaseDataRef = useRef<{ value: number; content_ids: string[] } | null>(null)
+    const purchaseDataRef = useRef<{ value: number; content_ids: string[]; orderCode: string } | null>(null)
     const titleDivRef = useRef<HTMLDivElement>(null)
     const [titleDivHeight, setTitleDivHeight] = useState<string>("auto")
 
@@ -185,7 +185,7 @@ export default function CheckoutPage() {
         if (!state) return
         if (state.success && state.orderCode) {
             setOrderCode(state.orderCode); setOrderDone(true)
-            purchaseDataRef.current = { value: Math.round((subtotal - promoDiscount + shippingFee) * 1.2), content_ids: itemsSnapshot.map(i => String(i.variantId)) }
+            purchaseDataRef.current = { value: Math.round((subtotal - promoDiscount + shippingFee) * 1.2), content_ids: itemsSnapshot.map(i => String(i.variantId)), orderCode: state.orderCode }
             clearCart()
         }
         if (!state.success && state.error) {
@@ -196,13 +196,18 @@ export default function CheckoutPage() {
     }, [state?.ts])
 
     useEffect(() => {
-        if (!orderDone || !purchaseDataRef.current) return
-        trackPixelEvent("Purchase", {
-            value: purchaseDataRef.current.value,
-            currency: "MAD",
-            content_type: "product",
-            content_ids: purchaseDataRef.current.content_ids,
-        })
+            if (!orderDone || !purchaseDataRef.current) return
+            trackPixelEvent(
+                "Purchase", 
+                {
+                    value: purchaseDataRef.current.value,
+                    currency: "MAD",
+                    content_type: "product",
+                    content_ids: purchaseDataRef.current.content_ids,
+                },
+                undefined,
+                purchaseDataRef.current.orderCode 
+            )
     }, [orderDone])
 
     const handleApplyPromo = async () => {

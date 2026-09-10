@@ -1,11 +1,13 @@
 export const trackPixelEvent = (
   eventName: string,
   data: Record<string, any>,
-  customData?: Record<string, any>
+  customData?: Record<string, any>,
+  providedEventId?: string // Optional custom event ID for deduplication
 ) => {
   if (typeof window === "undefined") return null;
 
-  const eventId = window.crypto.randomUUID();
+  // Use the provided eventId (e.g., orderCode) or fallback to a random UUID for non-purchase events
+  const eventId = providedEventId || window.crypto.randomUUID();
 
   const getCookie = (name: string) => {
     const value = `; ${document.cookie}`;
@@ -44,7 +46,7 @@ export async function sendServerCapiEvent({
   phone?: string;
   userIp: string | null;
   userAgent: string | null;
-  pixelId?: string; 
+  pixelId?: string;
 }) {
   const activePixelId = pixelId || process.env.FACEBOOK_PIXEL_ID;
   const accessToken = process.env.FB_CAPI_ACCESS_TOKEN;
