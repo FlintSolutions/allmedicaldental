@@ -23,6 +23,24 @@ function StatusBadge({ status }: { status: string }) {
   )
 }
 
+const CMI_STATUS = {
+  PAID: { label: "Payé", color: "text-emerald-600" },
+  FAILED: { label: "Échoué", color: "text-red-500" },
+  UNPAID: { label: "En attente", color: "text-amber-600" },
+}
+
+function PaymentText({ order, className = "font-semibold text-gray-800" }: { order: Order; className?: string }) {
+  if (order.paymentMethod !== "CMI") {
+    return <span className={className}>À la livraison</span>
+  }
+  const s = CMI_STATUS[order.paymentStatus] ?? CMI_STATUS.UNPAID
+  return (
+    <span className={`${className} whitespace-nowrap`}>
+      CMI <span className={`ml-1.5 ${s.color}`}>{s.label}</span>
+    </span>
+  )
+}
+
 export default function MesCommandesPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
@@ -71,8 +89,8 @@ export default function MesCommandesPage() {
       {selected ? (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-white sm:rounded-2xl   overflow-hidden">
           <div className="flex items-center gap-3 px-0 md:px-5 py-5 border-b border-gray-100">
-            <button onClick={() => setSelected(null)} className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-800 transition-colors cursor-pointer">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.2" strokeLinecap="round">
+            <button onClick={() => setSelected(null)} className="group flex items-center justify-center w-8 h-8 rounded-full text-black hover:bg-gray-800 hover:text-white transition-colors cursor-pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                 <path d="M19 12H5M12 5l-7 7 7 7" />
               </svg>
             </button>
@@ -119,7 +137,7 @@ export default function MesCommandesPage() {
               </div>
               <div className="flex justify-between pt-2 border-t border-gray-200">
                 <span className="text-sm font-bold text-black">Total TTC</span>
-                <span className="text-base font-bold text-black">{Math.round(Math.max(0, selected.subtotal - selected.discount) * 1.2) + selected.shippingFee} MAD</span>
+                <span className="text-base font-bold text-black">{Math.round(selected.total)} MAD</span>
               </div>
             </div>
 
@@ -129,8 +147,12 @@ export default function MesCommandesPage() {
               <p className="text-sm text-gray-500">{selected.deliveryPostalCode} {selected.deliveryCity}</p>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-gray-400 px-1">
-              <span>Paiement : {selected.paymentMethod === "COD" ? "À la livraison" : "CMI"}</span>
+            <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 space-y-3">
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Paiement</p>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-500">Méthode</span>
+                <PaymentText order={selected} />
+              </div>
             </div>
 
             <button onClick={() => handleDownload(selected)} disabled={downloading}
@@ -144,7 +166,7 @@ export default function MesCommandesPage() {
                 </>
               ) : (
                 <>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
@@ -173,7 +195,7 @@ export default function MesCommandesPage() {
           ) : (
             <div className="divide-y divide-gray-50">
               {orders.map((order, i) => {
-                const ttc = Math.round(Math.max(0, order.subtotal - order.discount) * 1.2) + order.shippingFee
+                const ttc = Math.round(order.total)
                 return (
                   <motion.button key={order.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.03 }}
                     onClick={() => setSelected(order)}
@@ -189,6 +211,8 @@ export default function MesCommandesPage() {
                         {order.items.length} article{order.items.length > 1 ? "s" : ""}
                         {" · "}
                         {order.deliveryCity}
+                        {" · "}
+                        <PaymentText order={order} className="font-semibold text-gray-500" />
                       </p>
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">

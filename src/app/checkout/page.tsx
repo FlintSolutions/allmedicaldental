@@ -11,6 +11,17 @@ import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
 import { placeOrderAction, getShippingFee, getCities, getUserAddresses, getShippingThreshold, CheckoutState } from "./actions"
 import { trackPixelEvent } from "@/lib/pixel"
+import OrderSuccess from "./OrderSuccess"
+
+const PAY_LOGOS = [
+    { src: "/logo_cmi.png", alt: "CMI" },
+    { src: "/tn_verified_by_visa.png", alt: "Verified by Visa" },
+    { src: "/secure_code_logo.png", alt: "MasterCard SecureCode" },
+    { src: "/AMEX.png", alt: "American Express" },
+    { src: "/unionpay.png", alt: "UnionPay" },
+    { src: "/MarocPay.png", alt: "MarocPay" },
+]
+
 const IMG_BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
 
 function getUnitPrice(item: any, isPro: boolean): number {
@@ -97,6 +108,11 @@ export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState<"COD" | "CMI">("COD")
     const [saveAddress, setSaveAddress] = useState(false)
     const [orderDone, setOrderDone] = useState(false)
+    const [redirecting, setRedirecting] = useState(false)
+    const [termsAccepted, setTermsAccepted] = useState(false)
+    const [testQs, setTestQs] = useState("")
+
+    useEffect(() => { setTestQs(window.location.search) }, [])
     const [orderCode, setOrderCode] = useState("")
     const [addressStr, setAddressStr] = useState("")
     const [postalCode, setPostalCode] = useState("")
@@ -196,6 +212,23 @@ export default function CheckoutPage() {
     
     useEffect(() => {
         if (!state) return
+        if (state.success && state.cmi) {
+            setRedirecting(true)
+            const form = document.createElement("form")
+            form.method = "post"
+            form.action = state.cmi.action
+            form.style.display = "none"
+            for (const [name, value] of Object.entries(state.cmi.fields)) {
+                const input = document.createElement("input")
+                input.type = "hidden"
+                input.name = name
+                input.value = value
+                form.appendChild(input)
+            }
+            document.body.appendChild(form)
+            form.submit()
+            return
+        }
         if (state.success && state.orderCode) {
             setOrderCode(state.orderCode); setOrderDone(true)
             purchaseDataRef.current = { 
@@ -267,24 +300,7 @@ export default function CheckoutPage() {
     }
 
     if (orderDone) {
-        return (
-            <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-6 px-4 py-12">
-                <div className="w-24 h-24 flex items-center justify-center">
-                    <svg width="87" height="67" viewBox="0 0 87 67" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M83.3956 39.8952C82.3898 39.1206 81.2186 38.5889 79.9733 38.3418C78.728 38.0946 77.4425 38.1387 76.2171 38.4706L74.6309 38.8377C82.6172 31.4132 86.6562 24.0548 86.6562 16.891C86.6562 7.57908 79.1693 0.000328234 69.9639 0.000328234C67.3678 -0.0159424 64.8036 0.572898 62.4747 1.72015C60.1457 2.8674 58.1162 4.54151 56.5469 6.6097C54.9776 4.54151 52.948 2.8674 50.6191 1.72015C48.2902 0.572898 45.726 -0.0159424 43.1298 0.000328234C33.9245 0.000328234 26.4375 7.57908 26.4375 16.891C26.4375 21.0695 27.7704 25.149 30.583 29.5075C28.2775 29.8631 26.1465 30.9479 24.5024 32.6029L15.98 41.1253H5.14062C3.77725 41.1253 2.46971 41.6669 1.50565 42.631C0.5416 43.595 0 44.9026 0 46.266V60.9535C0 62.3168 0.5416 63.6244 1.50565 64.5884C2.46971 65.5525 3.77725 66.0941 5.14062 66.0941H43.3281C43.5089 66.0941 43.6889 66.0719 43.8642 66.028L67.3642 60.153C67.4755 60.1236 67.5847 60.0868 67.691 60.0428L81.9452 53.9769L82.0664 53.9218C83.3267 53.2924 84.4061 52.3525 85.2028 51.1907C85.9995 50.0289 86.4873 48.6834 86.6202 47.281C86.7532 45.8785 86.527 44.4653 85.9628 43.1745C85.3987 41.8836 84.5152 40.7576 83.3956 39.9026V39.8952Z" fill="#4487E2" />
-                    </svg>
-                </div>
-                <div className="text-center">
-                    <h1 className="text-2xl font-bold text-black mb-2">Merci ! Commande confirmée</h1>
-                    <p className="text-sm text-gray-400">Votre commande <span className="font-bold text-black">{orderCode}</span> a été enregistrée.</p>
-                    <p className="text-sm text-gray-400 mt-1">Vous serez contacté prochainement pour la livraison.</p>
-                </div>
-                <div className="flex gap-3 flex-wrap justify-center">
-                    <Link href="/boutique" className="px-6 py-2.5 rounded-full text-sm font-bold border border-black text-black hover:bg-gray-50 transition-colors">Continuer mes achats</Link>
-                    {user && <Link href="/compte/commandes" className="px-6 py-2.5 rounded-full text-sm font-bold text-white" style={{ backgroundColor: "#295DA9" }}>Mes commandes</Link>}
-                </div>
-            </div>
-        )
+        return <OrderSuccess orderCode={orderCode} isLoggedIn={!!user} />
     }
 
     return (
@@ -300,6 +316,8 @@ export default function CheckoutPage() {
                     <input type="hidden" name="promoValue" value={promoApplied?.value ?? ""} />
                     <input type="hidden" name="deliveryAddress" value={addressStr} />
                     <input type="hidden" name="deliveryPostalCode" value={postalCode} />
+                    <input type="hidden" name="cmiTest" value={testQs} />
+                    <input type="hidden" name="termsAccepted" value={String(termsAccepted)} />
 
                     <div className="flex flex-col lg:flex-row gap-[2%] items-start">
 
@@ -424,13 +442,13 @@ export default function CheckoutPage() {
                                             <p className="text-xs text-gray-400 mt-0.5">Payez en espèces à la réception de votre commande</p>
                                         </div>
                                     </button>
-                                    <button type="button" disabled className="w-full flex items-center gap-4 p-4 rounded-xl border border-gray-100 opacity-40 cursor-not-allowed">
-                                        <div className="w-4 h-4 rounded-full border-2 border-gray-300 flex-shrink-0" />
+                                    <button type="button" onClick={() => setPaymentMethod("CMI")}
+                                        className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all cursor-pointer ${paymentMethod === "CMI" ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-300"}`}>
+                                        <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors ${paymentMethod === "CMI" ? "border-black bg-black" : "border-gray-300"}`}>
+                                            {paymentMethod === "CMI" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                        </div>
                                         <div className="text-left">
-                                            <p className="text-sm font-bold text-black flex items-center gap-2">
-                                                Paiement par carte (CMI)
-                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-400">Bientôt disponible</span>
-                                            </p>
+                                            <p className="text-sm font-bold text-black">Paiement par carte (CMI)</p>
                                             <p className="text-xs text-gray-400 mt-0.5">Paiement sécurisé par carte bancaire</p>
                                         </div>
                                     </button>
@@ -523,24 +541,45 @@ export default function CheckoutPage() {
                                     </div>
                                 )}
 
+                                {paymentMethod === "CMI" && (
+                                    <div className="flex items-start gap-2.5">
+                                        <button type="button" role="checkbox" aria-checked={termsAccepted} onClick={() => setTermsAccepted(t => !t)}
+                                            className={`w-4 h-4 mt-0.5 rounded border-2 flex-shrink-0 flex items-center justify-center transition-colors cursor-pointer ${termsAccepted ? "bg-black border-black" : "border-gray-300"}`}>
+                                            {termsAccepted && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                                        </button>
+                                        <span className="text-xs text-gray-600">
+                                            J&apos;ai lu et j&apos;accepte les{" "}
+                                            <Link href="/legals/conditions" target="_blank" className="font-semibold text-black underline">conditions générales de vente</Link>.
+                                        </span>
+                                    </div>
+                                )}
+
                                 <motion.button
                                     type="submit"
-                                    disabled={pending || !city || !!btnError}
-                                    whileTap={!pending && !btnError ? { scale: 0.98 } : {}}
+                                    disabled={pending || redirecting || !city || !!btnError || (paymentMethod === "CMI" && !termsAccepted)}
+                                    whileTap={!pending && !redirecting && !btnError ? { scale: 0.98 } : {}}
                                     animate={{ backgroundColor: btnError ? "#dc2626" : "#295DA9" }}
                                     transition={{ duration: 0.2 }}
-                                    className="w-full py-3.5 rounded-full text-white text-sm font-bold disabled:opacity-80 cursor-pointer overflow-hidden"
+                                    className="w-full py-3.5 rounded-full text-white text-sm font-bold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer overflow-hidden"
                                 >
                                     <AnimatePresence mode="wait">
-                                        <motion.span key={btnError ? "err" : pending ? "load" : "idle"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }} className="flex items-center justify-center gap-2">
-                                            {btnError ? btnError : pending ? (
+                                        <motion.span key={btnError ? "err" : (pending || redirecting) ? "load" : "idle"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }} className="flex items-center justify-center gap-2">
+                                            {btnError ? btnError : (pending || redirecting) ? (
                                                 <><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" className="animate-spin"><path d="M21 12a9 9 0 11-6.219-8.56" /></svg>Traitement...</>
                                             ) : (
-                                                <><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>Confirmer la commande</>
+                                                <><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>{paymentMethod === "CMI" ? "Payer" : "Confirmer la commande"}</>
                                             )}
                                         </motion.span>
                                     </AnimatePresence>
                                 </motion.button>
+
+                                {paymentMethod === "CMI" && (
+                                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                                        {PAY_LOGOS.map(l => (
+                                            <img key={l.alt} src={l.src} alt={l.alt} className="h-6 w-auto object-contain" />
+                                        ))}
+                                    </div>
+                                )}
 
                                 {!city && <p className="text-xs text-center text-gray-400">Sélectionnez une ville pour voir les frais de livraison</p>}
                             </div>

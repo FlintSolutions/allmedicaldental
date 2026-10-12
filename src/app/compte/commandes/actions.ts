@@ -32,6 +32,7 @@ export type Order = {
   total: number
   promoCode: string | null
   paymentMethod: string
+  paymentStatus: "UNPAID" | "PAID" | "FAILED"
   status: string
   createdAt: string
 }

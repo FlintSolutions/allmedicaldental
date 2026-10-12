@@ -10,6 +10,7 @@ export type CheckoutState = {
   success: boolean
   orderCode?: string
   error?: string
+  cmi?: { action: string; fields: Record<string, string> }
   ts: number
 }
 
@@ -52,13 +53,57 @@ export async function placeOrderAction(
     promoValue: formData.get("promoValue") ? Number(formData.get("promoValue")) : null,
   }
 
+  const authHeaders = {
+    "Content-Type": "application/json",
+    ...(token ? { Cookie: `user_access_token=${token}` } : {}),
+  }
+
+  if (body.paymentMethod === "CMI") {
+    if (formData.get("termsAccepted") !== "true") {
+      return { success: false, error: "Veuillez accepter les conditions générales de vente", ts: Date.now() }
+    }
+
+    const t = new URLSearchParams(String(formData.get("cmiTest") ?? ""))
+
+    try {
+      const res = await fetch(`${API}/cmi/init`, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({
+          ...body,
+          amountCur: t.get("amountCur") ?? undefined,
+          symbolCur: t.get("symbolCur") ?? undefined,
+          badHash: t.get("badhash") ?? undefined,
+        }),
+      })
+
+      let data: any = {}
+      try {
+        data = await res.json()
+      } catch {
+        return { success: false, error: `Erreur serveur ${res.status}`, ts: Date.now() }
+      }
+
+      if (!res.ok) {
+        return { success: false, error: data.message || "Paiement indisponible", ts: Date.now() }
+      }
+
+      return {
+        success: true,
+        orderCode: data.fields?.oid,
+        cmi: { action: data.action, fields: data.fields },
+        ts: Date.now(),
+      }
+    } catch (err) {
+      console.error("[placeOrderAction] cmi error:", err)
+      return { success: false, error: `Erreur réseau: ${String(err)}`, ts: Date.now() }
+    }
+  }
+
   try {
     const res = await fetch(`${API}/orders`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Cookie: `user_access_token=${token}` } : {}),
-      },
+      headers: authHeaders,
       body: JSON.stringify(body),
     })
 
@@ -77,9 +122,9 @@ export async function placeOrderAction(
     const promoVal = formData.get("promoValue") ? Number(formData.get("promoValue")) : 0
     const promoType = formData.get("promoType") as string
     const discount = promoType === "PERCENTAGE" ? subtotal * (promoVal / 100) : promoVal
-    const shippingFee = data.shippingFee ?? 0    
-    const totalAmount = Math.round(Math.max(0, subtotal - discount) * 1.2) + shippingFee
-    
+    const shippingFee = data.shippingFee ?? 0
+    const totalAmount = data.total ?? Math.round(Math.max(0, subtotal - discount) * 1.2) + shippingFee
+
     sendServerCapiEvent({
       eventName: "Purchase",
       eventId: orderCode,
