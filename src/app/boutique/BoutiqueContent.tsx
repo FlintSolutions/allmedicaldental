@@ -316,6 +316,7 @@ function MobileDrawers({ categories, selectedCategory, onSelectCategory, sort, o
                             drag="y" dragConstraints={{ top: 0 }} dragElastic={{ top: 0, bottom: 0.3 }}
                             onDragEnd={(_, info) => { if (info.offset.y > 80) setFilterOpen(false) }}
                             className="fixed bottom-0 left-0 right-0 z-[59] bg-white rounded-t-3xl max-h-[85vh] flex flex-col lg:hidden"
+                            style={{ maxHeight: "min(85dvh, calc(100dvh - 100px - env(safe-area-inset-top)))" }}
                         >
                             <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mt-3 mb-1" />
                             <div className="flex-shrink-0 px-5 pb-3 border-b border-gray-100">
@@ -398,6 +399,7 @@ function MobileDrawers({ categories, selectedCategory, onSelectCategory, sort, o
                             drag="y" dragConstraints={{ top: 0 }} dragElastic={{ top: 0, bottom: 0.3 }}
                             onDragEnd={(_, info) => { if (info.offset.y > 80) setSortOpen(false) }}
                             className="fixed bottom-0 left-0 right-0 z-[59] bg-white rounded-t-3xl max-h-[85vh] flex flex-col lg:hidden"
+                            style={{ maxHeight: "min(85dvh, calc(100dvh - 100px - env(safe-area-inset-top)))" }}
                         >
                             <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mt-3 mb-1" />
                             <div className="flex-1 overflow-y-auto px-5 pb-4" style={{ paddingBottom: 90 }}>
