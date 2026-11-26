@@ -443,13 +443,22 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
     const { accountType } = useAuth()
     const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
     const categoriesRef = useRef<Category[]>([])
+    const requestIdRef = useRef(0)
+    const skipInitialSearchEffect = useRef(true)
+    const skipInitialPageEffect = useRef(true)
+    // Always holds the current category so delayed callbacks never use a stale value
+    const selectedCategoryRef = useRef<number | null>(null)
+    selectedCategoryRef.current = selectedCategory
 
     async function load(s: string, cat: number | null, p: number, so: string) {
+        const requestId = ++requestIdRef.current
         setLoading(true)
         const [data] = await Promise.all([
             getProducts({ search: s || undefined, categoryId: cat ?? undefined, page: p, limit: LIMIT, sort: so }),
             new Promise((r) => setTimeout(r, 500)),
         ])
+        // Ignore stale responses: only the latest request may update the list
+        if (requestId !== requestIdRef.current) return
         setProducts(data.products)
         setTotal(data.total)
         setLoading(false)
@@ -482,6 +491,7 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
     }
 
     const handleSelectCategory = (id: number | null) => {
+        selectedCategoryRef.current = id
         setSelectedCategory(id)
         setPage(1)
         updateUrl(id)
@@ -504,6 +514,7 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
             categoriesRef.current = cats
             setCategories(cats)
             const catId = initialSlug ? (findCategoryBySlug(cats, initialSlug)?.id ?? null) : null
+            selectedCategoryRef.current = catId
             setSelectedCategory(catId)
             if (catId) {
                 const parent = findParentCategory(cats, catId)
@@ -514,16 +525,19 @@ export default function BoutiqueContent({ initialSlug }: { initialSlug?: string 
     }, [])
 
     useEffect(() => {
+        // The initial load is handled by the categories effect above
+        if (skipInitialSearchEffect.current) { skipInitialSearchEffect.current = false; return }
         if (searchTimeout.current) clearTimeout(searchTimeout.current)
         searchTimeout.current = setTimeout(() => {
             if (categoriesRef.current.length === 0) return
             setPage(1)
-            load(search, selectedCategory, 1, sort)
+            load(search, selectedCategoryRef.current, 1, sort)
         }, 350)
         return () => { if (searchTimeout.current) clearTimeout(searchTimeout.current) }
     }, [search, sort])
 
     useEffect(() => {
+        if (skipInitialPageEffect.current) { skipInitialPageEffect.current = false; return }
         if (categoriesRef.current.length === 0) return
         load(search, selectedCategory, page, sort)
     }, [page])
